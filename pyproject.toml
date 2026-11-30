@@ -1,0 +1,12 @@
+[project]
+name = "fin-nli-guardrail"
+version = "0.1.0"
+description = "Neuro-symbolic financial claim-verification guardrail"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = [
+    "slow: needs downloaded models (deselect with -m 'not slow')",
+]

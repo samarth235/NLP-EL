@@ -1,0 +1,68 @@
+{
+  "train": {
+    "n": 43780,
+    "docs": 4181,
+    "labels": {
+      "Contradicted": 14528,
+      "Entailed": 14626,
+      "Neutral": 14626
+    },
+    "perturbation_type": {
+      "period": 2897,
+      "none": 14626,
+      "neutral": 14626,
+      "unit_scale": 2898,
+      "entity": 2908,
+      "magnitude": 2903,
+      "negation": 2922
+    },
+    "source": {
+      "finqa": 14142,
+      "tatqa": 29638
+    }
+  },
+  "val": {
+    "n": 5434,
+    "docs": 522,
+    "labels": {
+      "Contradicted": 1808,
+      "Entailed": 1813,
+      "Neutral": 1813
+    },
+    "perturbation_type": {
+      "entity": 363,
+      "none": 1813,
+      "neutral": 1813,
+      "unit_scale": 343,
+      "magnitude": 380,
+      "period": 358,
+      "negation": 364
+    },
+    "source": {
+      "finqa": 1767,
+      "tatqa": 3667
+    }
+  },
+  "test": {
+    "n": 5370,
+    "docs": 524,
+    "labels": {
+      "Entailed": 1796,
+      "Contradicted": 1778,
+      "Neutral": 1796
+    },
+    "perturbation_type": {
+      "none": 1796,
+      "magnitude": 340,
+      "neutral": 1796,
+      "negation": 338,
+      "entity": 352,
+      "unit_scale": 381,
+      "period": 367
+    },
+    "source": {
+      "finqa": 1968,
+      "tatqa": 3402
+    }
+  }
+}

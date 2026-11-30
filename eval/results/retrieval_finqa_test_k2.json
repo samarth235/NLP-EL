@@ -1,0 +1,13 @@
+{
+  "k": 2,
+  "n": 300,
+  "any_gold_hit@k": 0.8,
+  "gold_unit_recall@k": 0.6633333333333334,
+  "latency_incl_indexing": {
+    "mean_ms": 474.79129541034735,
+    "p50_ms": 96.05920850299299,
+    "p95_ms": 222.50974970265818,
+    "n": 300
+  },
+  "model": "BAAI/bge-small-en-v1.5"
+}

@@ -1,0 +1,47 @@
+device=mps train=12000 val=1500
+W1130 17:31:31.316000 44405 .venv/lib/python3.13/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+[transformers] [1mDebertaV2ForSequenceClassification LOAD REPORT[0m from: microsoft/deberta-v3-small
+Key                                     | Status     | 
+----------------------------------------+------------+-
+mask_predictions.classifier.weight      | UNEXPECTED | 
+lm_predictions.lm_head.dense.weight     | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.bias   | UNEXPECTED | 
+mask_predictions.LayerNorm.bias         | UNEXPECTED | 
+lm_predictions.lm_head.LayerNorm.weight | UNEXPECTED | 
+mask_predictions.dense.bias             | UNEXPECTED | 
+lm_predictions.lm_head.dense.bias       | UNEXPECTED | 
+lm_predictions.lm_head.bias             | UNEXPECTED | 
+mask_predictions.classifier.bias        | UNEXPECTED | 
+mask_predictions.dense.weight           | UNEXPECTED | 
+mask_predictions.LayerNorm.weight       | UNEXPECTED | 
+classifier.bias                         | MISSING    | 
+classifier.weight                       | MISSING    | 
+pooler.dense.weight                     | MISSING    | 
+pooler.dense.bias                       | MISSING    | 
+
+Notes:
+- UNEXPECTED:	can be ignored when loading from different task/architecture; not ok if you expect identical arch.
+- MISSING:	those params were newly initialized because missing from the checkpoint. Consider training on your downstream task.
+ep1 step 0/750 loss 1.0941 (2s)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+ep1 step 100/750 loss 1.0925 (99s)
+ep1 step 200/750 loss 0.9676 (196s)
+ep1 step 300/750 loss 0.8930 (288s)
+ep1 step 400/750 loss 0.8508 (380s)
+ep1 step 500/750 loss 0.8173 (469s)
+ep1 step 600/750 loss 0.7910 (560s)
+ep1 step 700/750 loss 0.7665 (648s)
+epoch 1: val macro-F1 0.7084 acc 0.7153
+{"entity": 0.809, "entity/table_row": 0.809, "magnitude": 0.676, "magnitude/div10": 0.7, "magnitude/small": 0.656, "magnitude/x10": 0.667, "negation": 0.874, "negation/direction_word": 0.591, "negation/insert_not": 0.944, "neutral": 0.951, "neutral/other_doc": 0.985, "neutral/same_doc": 0.874, "none": 0.465, "period": 0.481, "period/swap_years_order": 0.475, "period/year_in_evidence": 0.48, "period/year_shift": 0.5, "unit_scale": 0.878, "unit_scale/pct_to_bps": 1.0, "unit_scale/scale_word": 0.656}
+  saved best -> /Users/samartha/Documents/RVCE/5th sem/NLP EL/fin-nli-guardrail/models/nli-deberta-v3-small-fin
+ep2 step 0/750 loss 0.5690 (1s)
+ep2 step 100/750 loss 0.5754 (92s)
+ep2 step 200/750 loss 0.5545 (184s)
+ep2 step 300/750 loss 0.5353 (274s)
+ep2 step 400/750 loss 0.5272 (366s)
+ep2 step 500/750 loss 0.5268 (457s)
+ep2 step 600/750 loss 0.5207 (549s)
+ep2 step 700/750 loss 0.5168 (639s)
+epoch 2: val macro-F1 0.7497 acc 0.7560
+{"entity": 0.287, "entity/table_row": 0.287, "magnitude": 0.127, "magnitude/div10": 0.15, "magnitude/small": 0.031, "magnitude/x10": 0.2, "negation": 0.811, "negation/direction_word": 0.045, "negation/insert_not": 1.0, "neutral": 0.924, "neutral/other_doc": 0.97, "neutral/same_doc": 0.818, "none": 0.923, "period": 0.077, "period/swap_years_order": 0.085, "period/year_in_evidence": 0.08, "period/year_shift": 0.05, "unit_scale": 0.967, "unit_scale/pct_to_bps": 1.0, "unit_scale/scale_word": 0.906}
+  saved best -> /Users/samartha/Documents/RVCE/5th sem/NLP EL/fin-nli-guardrail/models/nli-deberta-v3-small-fin

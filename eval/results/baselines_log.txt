@@ -1,0 +1,8 @@
+W1130 17:28:19.204000 40323 .venv/lib/python3.13/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Python(40543) MallocStackLogging: can't turn off malloc stack logging because it was not enabled.
+cosine macro-F1 0.5860900167166477
+zero-shot NLI macro-F1 0.4288109812042505
+{
+  "cosine_bge_small": 0.5860900167166477,
+  "zeroshot_nli": 0.4288109812042505
+}

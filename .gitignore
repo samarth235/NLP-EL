@@ -1,0 +1,14 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+.ipynb_checkpoints/
+
+# Large / regenerable artefacts
+models/
+logs/
+data/raw/
+data/cache/
+data/processed/*.jsonl
