@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 import config
 from src.symbolic.numbers import Quantity, extract_period, extract_quantities, infer_document_scale
 
-UP_WORDS = r"increas\w*|ris(?:e|es|ing|en)|rose|gr(?:ew|ow|ows|owing|own)|up\b|higher|gain\w*|improv\w*|expand\w*|jump\w*|climb\w*|surg\w*|grew"
+UP_WORDS = r"increas\w*|ris(?:e|es|ing|en)|rose|gr(?:ew|ow(?!th)|ows|owing|own)|up\b|higher|gain\w*|improv\w*|expand\w*|jump\w*|climb\w*|surg\w*|grew"
 DOWN_WORDS = r"decreas\w*|declin\w*|f(?:ell|all|alls|alling|allen)\b|down\b|lower\w*|drop\w*|reduc\w*|contract\w*|shrank|shrink\w*|dip\w*|plung\w*|slid\w*|loss(?:es)?\b"
 UP_RE = re.compile(rf"\b(?:{UP_WORDS})", re.IGNORECASE)
 DOWN_RE = re.compile(rf"\b(?:{DOWN_WORDS})", re.IGNORECASE)
@@ -231,29 +231,36 @@ def _derived_matches(c: Quantity, ev: list[Quantity], ops: set[str], limit: int 
 
 def _near_miss(c: Quantity, ev: list[Quantity], rel: float) -> str | None:
     """Detect scale / unit / order-of-magnitude distortions of an evidence number."""
+    hit = near_miss_partner(c, ev, rel)
+    return hit[0] if hit else None
+
+
+def near_miss_partner(c: Quantity, ev: list[Quantity], rel: float) -> tuple[str, Quantity] | None:
+    """Like ``_near_miss`` but also returns the evidence quantity that was distorted
+    (used by the repair module to propose the correct value)."""
     for e in ev:
         if e.value == 0 or c.value == 0:
             continue
         # unit swap: % vs bps (claim 50 bps vs evidence 50%)
         if c.unit == "bps" and e.kind == "percent" and _close(c.mantissa, e.mantissa, e.tolerance(rel)):
-            return f"unit swap: claim '{c.raw}' vs evidence '{e.raw}' (bps vs %)"
+            return (f"unit swap: claim '{c.raw}' vs evidence '{e.raw}' (bps vs %)", e)
         if c.unit == "%" and e.unit == "bps" and _close(c.mantissa, e.mantissa, c.tolerance(rel)):
-            return f"unit swap: claim '{c.raw}' vs evidence '{e.raw}' (% vs bps)"
+            return (f"unit swap: claim '{c.raw}' vs evidence '{e.raw}' (% vs bps)", e)
         if not _same_kind(c, e):
             continue
         # claim scale disagrees with the document's declared scale ("in millions")
         if c.explicit_scale and not e.explicit_scale and e.implied_scale and c.scale != e.implied_scale \
                 and c.kind != "percent" and _close(c.mantissa, e.mantissa, max(10 ** -c.decimals / 2, e.tolerance(rel))):
-            return f"scale swap: claim '{c.raw}' vs evidence '{e.raw}' (document reports in x{e.implied_scale:g})"
+            return (f"scale swap: claim '{c.raw}' vs evidence '{e.raw}' (document reports in x{e.implied_scale:g})", e)
         # scale-word swap with same mantissa (million vs billion)
         if c.explicit_scale and e.explicit_scale and c.scale != e.scale and _close(
             c.mantissa, e.mantissa, max(10 ** -c.decimals / 2, 1e-9)
         ):
-            return f"scale swap: claim '{c.raw}' vs evidence '{e.raw}'"
+            return (f"scale swap: claim '{c.raw}' vs evidence '{e.raw}'", e)
         ratio = abs(c.value) / abs(e.value)
         for k in (10, 100, 1000, 0.1, 0.01, 0.001):
             if abs(ratio - k) <= k * rel * 2:
-                return f"magnitude x{k:g}: claim '{c.raw}' vs evidence '{e.raw}'"
+                return (f"magnitude x{k:g}: claim '{c.raw}' vs evidence '{e.raw}'", e)
     return None
 
 
@@ -337,7 +344,7 @@ class SymbolicEngine:
             # (expected sign is negative, so a positive derivation is the "flipped" one)
             ders = [(v, d, op, ops_, v > 0) for v, d, op, ops_, _ in ders]
         verdicts = []
-        for val, desc, op, operands, sign_flipped in ders:
+        for _val, desc, op, operands, sign_flipped in ders:
             if op not in ("diff", "pct_change", "pp_diff"):
                 return ok  # order-free derivation also explains the number
             a, b = operands  # value = a - b  (a = newer, b = older)

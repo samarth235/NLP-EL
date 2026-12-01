@@ -1,0 +1,117 @@
+{
+  "generated": "2026-12-01",
+  "builder": "python -m src.data.build_dataset (seed 42, split by document (0.8, 0.1, 0.1))",
+  "label_order": [
+    "Entailed",
+    "Contradicted",
+    "Neutral"
+  ],
+  "raw": {
+    "finqa": {
+      "repo": "https://github.com/czyssrs/FinQA",
+      "commit": "0f16e2867befa6840783e58be38c9efb9229d742",
+      "repo_license": "MIT",
+      "notes": "FinQA (Chen et al., EMNLP 2021). Code repository licensed MIT; earnings-report text originates from FinTabNet / S&P 500 filings.",
+      "files": {
+        "finqa/train.json": {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/train.json",
+          "sha256": "49f237eb9779b569473b26b08048867d04635a7cc39ad6a7a5664c55bb428db6",
+          "bytes": 78216616
+        },
+        "finqa/dev.json": {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/dev.json",
+          "sha256": "a847fb7e0d61a3125a1e2909852df6b89f1ee64d2c5ff1bf689e332214deee51",
+          "bytes": 10954658
+        },
+        "finqa/test.json": {
+          "url": "https://raw.githubusercontent.com/czyssrs/FinQA/0f16e2867befa6840783e58be38c9efb9229d742/dataset/test.json",
+          "sha256": "831dbfb2e785dbc227f895ce3f24046433467aec67b09db2bd6ac7692a8a30dc",
+          "bytes": 14395143
+        }
+      }
+    },
+    "tatqa": {
+      "repo": "https://github.com/NExTplusplus/TAT-QA",
+      "commit": "870accc41953dcde885aabeb963d94aabdc0fbc3",
+      "repo_license": "MIT",
+      "notes": "TAT-QA (Zhu et al., ACL 2021). Repository licensed MIT per GitHub; the authors' README also states CC BY 4.0 for the data. Check both before redistribution.",
+      "files": {
+        "tatqa/train.json": {
+          "url": "https://raw.githubusercontent.com/NExTplusplus/TAT-QA/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw/tatqa_dataset_train.json",
+          "sha256": "2df6e722cdbaaa37efcbfb280f5c9a15be29a6ec18f618ef936fe63cc6d07c69",
+          "bytes": 12845647
+        },
+        "tatqa/dev.json": {
+          "url": "https://raw.githubusercontent.com/NExTplusplus/TAT-QA/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw/tatqa_dataset_dev.json",
+          "sha256": "8da095a819af6db3c14877c6df2d4d29960e41d1a63dd1fa853507bd2a616af5",
+          "bytes": 1637431
+        },
+        "tatqa/test_gold.json": {
+          "url": "https://raw.githubusercontent.com/NExTplusplus/TAT-QA/870accc41953dcde885aabeb963d94aabdc0fbc3/dataset_raw/tatqa_dataset_test_gold.json",
+          "sha256": "c4d08418359c1d76468dec420ee748a37f48c06b63cb8ec2766f19d5d314b597",
+          "bytes": 2167546
+        }
+      }
+    },
+    "ragtruth": {
+      "repo": "https://github.com/ParticleMedia/RAGTruth",
+      "commit": "c103204b9ce28d6bbad859304bf30de72b8ed8fe",
+      "repo_license": "MIT",
+      "notes": "RAGTruth (Niu et al., ACL 2024). Repository licensed MIT. Used only for evaluation; its test split is never used for training or tuning.",
+      "files": {
+        "ragtruth/response.jsonl": {
+          "url": "https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/response.jsonl",
+          "sha256": "e4c2e4ac24fff676d8984cc61c35d791612fadc58015335d97dd632375e18073",
+          "bytes": 21458735
+        },
+        "ragtruth/source_info.jsonl": {
+          "url": "https://raw.githubusercontent.com/ParticleMedia/RAGTruth/c103204b9ce28d6bbad859304bf30de72b8ed8fe/dataset/source_info.jsonl",
+          "sha256": "0dffc26ea9f3c1c3d7c7e8336b56ef1646e3cec876edffcca3c9c624d12d578b",
+          "bytes": 15117971
+        }
+      }
+    },
+    "halueval": {
+      "repo": "https://github.com/RUCAIBox/HaluEval",
+      "commit": "b7253db3cdaa0ab2c382f92b26b390109174f77e",
+      "repo_license": "MIT",
+      "notes": "HaluEval (Li et al., EMNLP 2023). Repository licensed MIT. QA subset used only for evaluation.",
+      "files": {
+        "halueval/qa_data.json": {
+          "url": "https://raw.githubusercontent.com/RUCAIBox/HaluEval/b7253db3cdaa0ab2c382f92b26b390109174f77e/data/qa_data.json",
+          "sha256": "89ed139ec5e3a3169a0b30e45569ac1283846f76f27f7bb5e908ee6deed57e88",
+          "bytes": 6164420
+        }
+      }
+    }
+  },
+  "processed": {
+    "train.jsonl": {
+      "sha256": "c669e3ea175117d4f7149bff11c04df9b2fb63ea818d8d96166f51174aa35d7f",
+      "rows": 15000
+    },
+    "val.jsonl": {
+      "sha256": "092902194608bea6f4ce5882da8a677c8c0766b214a5e14dfb1e06261d2f0d0b",
+      "rows": 5434
+    },
+    "test.jsonl": {
+      "sha256": "9b081d329778b79873bfc55d6ac1e73281c842a52bc2c4cc1c9470441ce43479",
+      "rows": 5370
+    }
+  },
+  "processed_note": "'processed' lists the exact files used for every reported result (built 30 Nov 2026). Re-running build_dataset with the current code is deterministic (identical output for any PYTHONHASHSEED) but changes a few rows, because number/period extraction was fixed after the reported build; those hashes are under 'processed_rebuild_current_code'. Retrain and re-evaluate if you rebuild. On 1 Dec 2026 train.jsonl was reduced to a 15,000-pair random subset (random.Random(42).shuffle of the 43,780-pair file, first 15,000; identical to src.nli.train --limit 15000). The 43,780-pair original hash is under 'processed_full_train'.",
+  "processed_rebuild_current_code": {
+    "train.jsonl": {
+      "sha256": "a7922b2021d86397d22152930bad82b2918221bd9561a159b4992c359bf9d151",
+      "rows_differing_from_reported": 212
+    },
+    "val.jsonl": {
+      "sha256": "6fb2c6d7cb5cbd0868ca7a0039e62ed5c0ddfe0e57bd9b57269d05c32cb1290e",
+      "rows_differing_from_reported": 31
+    },
+    "test.jsonl": {
+      "sha256": "aa5eb25af0a387f809d30de184f61f628cb8a6d97ea9e757c47c895ed9c6bb4a",
+      "rows_differing_from_reported": 24
+    }
+  }
+}

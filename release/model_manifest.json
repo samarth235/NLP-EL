@@ -1,0 +1,127 @@
+{
+  "generated": "2026-12-01",
+  "base_model": "microsoft/deberta-v3-small",
+  "label_order": [
+    "Entailed",
+    "Contradicted",
+    "Neutral"
+  ],
+  "training": {
+    "args": {
+      "model": "models/nli-deberta-v3-small-fin-full",
+      "out": "models/nli-deberta-v3-small-fin-15k",
+      "epochs": 1,
+      "lr": 1.5e-05,
+      "bs": 16,
+      "max_length": 256,
+      "limit": 15000,
+      "val_limit": null,
+      "hard_neg_weight": 1.0,
+      "grad_accum": 1,
+      "device": "mps",
+      "pad_multiple": 64,
+      "results_name": "nli_training_15k_ft.json"
+    },
+    "best_val_macro_f1": 0.8573305577078024
+  },
+  "training_record": "eval/results/nli_training.json",
+  "train_data_sha256": "c669e3ea175117d4f7149bff11c04df9b2fb63ea818d8d96166f51174aa35d7f",
+  "val_data_sha256": "092902194608bea6f4ce5882da8a677c8c0766b214a5e14dfb1e06261d2f0d0b",
+  "toolchain": {
+    "python": "3.13.1",
+    "torch": "2.15.0",
+    "transformers": "5.24.1",
+    "onnxruntime": "1.32.0",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O"
+  },
+  "models": {
+    "nli-torch-fp32": {
+      "path": "models/nli-deberta-v3-small-fin",
+      "files": {
+        "config.json": {
+          "sha256": "832f3a3edf879cde1ab02a12fe0c351cd2dcfa797a680aa43544d85de8ae3792",
+          "bytes": 1090
+        },
+        "model.safetensors": {
+          "sha256": "2a995ff9c7e7890c0aa773aef86e46e3aceedf282fd84d3f387080ea7c546db7",
+          "bytes": 567601628
+        },
+        "tokenizer.json": {
+          "sha256": "11eadf17f7058152513508a64644d86a746b69897d376806da65cea2cbf1b408",
+          "bytes": 8340124
+        },
+        "tokenizer_config.json": {
+          "sha256": "1bddc53e82fd8a850e91b61de4ab8625611be0093ddcd586ffae2205bda0325b",
+          "bytes": 723
+        }
+      },
+      "id2label": {
+        "0": "Entailed",
+        "1": "Contradicted",
+        "2": "Neutral"
+      },
+      "onnx_opset": null,
+      "quantization": null
+    },
+    "nli-onnx-fp32": {
+      "path": "models/nli-onnx",
+      "files": {
+        "config.json": {
+          "sha256": "832f3a3edf879cde1ab02a12fe0c351cd2dcfa797a680aa43544d85de8ae3792",
+          "bytes": 1090
+        },
+        "model.onnx": {
+          "sha256": "e22769a1954b11f12af9bf22e9ad70c3c7b26aec89c5b9cc9d50380c7dde8b94",
+          "bytes": 568056688
+        },
+        "tokenizer.json": {
+          "sha256": "e9ddd853a4a31023721c993458663f2019e3154a05dacf0d2b3c217e53d9bdc8",
+          "bytes": 8339876
+        },
+        "tokenizer_config.json": {
+          "sha256": "1bddc53e82fd8a850e91b61de4ab8625611be0093ddcd586ffae2205bda0325b",
+          "bytes": 723
+        }
+      },
+      "id2label": {
+        "0": "Entailed",
+        "1": "Contradicted",
+        "2": "Neutral"
+      },
+      "onnx_opset": {
+        "ai.onnx": 17
+      },
+      "quantization": null
+    },
+    "nli-onnx-int8": {
+      "path": "models/nli-onnx-int8",
+      "files": {
+        "config.json": {
+          "sha256": "832f3a3edf879cde1ab02a12fe0c351cd2dcfa797a680aa43544d85de8ae3792",
+          "bytes": 1090
+        },
+        "model_quantized.onnx": {
+          "sha256": "499cfad24bbf98eb637673a721182bce503a09835325bdd8a9f750982f80edd8",
+          "bytes": 172275036
+        },
+        "tokenizer.json": {
+          "sha256": "e9ddd853a4a31023721c993458663f2019e3154a05dacf0d2b3c217e53d9bdc8",
+          "bytes": 8339876
+        },
+        "tokenizer_config.json": {
+          "sha256": "1bddc53e82fd8a850e91b61de4ab8625611be0093ddcd586ffae2205bda0325b",
+          "bytes": 723
+        }
+      },
+      "id2label": {
+        "0": "Entailed",
+        "1": "Contradicted",
+        "2": "Neutral"
+      },
+      "onnx_opset": {
+        "ai.onnx": 17
+      },
+      "quantization": "onnxruntime quantize_dynamic, weights QInt8"
+    }
+  }
+}

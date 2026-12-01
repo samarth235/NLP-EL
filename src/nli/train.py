@@ -16,7 +16,6 @@ import math
 import random
 import time
 
-import numpy as np
 import torch
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
@@ -63,6 +62,8 @@ def main():
     ap.add_argument("--grad-accum", type=int, default=1)
     ap.add_argument("--device", default=config.best_device())
     ap.add_argument("--pad-multiple", type=int, default=64)
+    ap.add_argument("--results-name", default="nli_training.json",
+                    help="file name under eval/results for the training history")
     args = ap.parse_args()
 
     config.set_seed()
@@ -118,8 +119,9 @@ def main():
             best = m["macro_f1"]
             model.save_pretrained(args.out); tok.save_pretrained(args.out)
             print(f"  saved best -> {args.out}")
-    write_json({"args": vars(args), "best_val_macro_f1": best, "history": history},
-               config.RESULTS_DIR / "nli_training.json")
+        # write history after every epoch so an interrupted run keeps its results
+        write_json({"args": vars(args), "best_val_macro_f1": best, "history": history},
+                   config.RESULTS_DIR / args.results_name)
 
 
 if __name__ == "__main__":

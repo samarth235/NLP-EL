@@ -116,7 +116,7 @@ def extract_quantities(text: str, include_years: bool = False) -> list[Quantity]
     out: list[Quantity] = []
     for m in NUMBER_RE.finditer(text):
         num_s = m.group("num")
-        start, end = m.start("num"), m.end()
+        _start, end = m.start("num"), m.end()
         # skip numbers glued to letters (e.g. "Q3", "10-K", "S&P500")
         before = text[m.start("num") - 1] if m.start("num") > 0 else " "
         if before.isalpha() and not m.group("cur"):

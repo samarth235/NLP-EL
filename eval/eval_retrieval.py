@@ -3,7 +3,7 @@
 Corpus per claim = all sentences of that filing page (pre_text + post_text) plus every
 linearized table row. Gold = FinQA gold_inds (text_i / table_i).
 
-Usage: python -m eval.eval_retrieval [--split test] [--k 2] [--limit 500]
+Usage: python -m eval.eval_retrieval [--split test] [--k 2] [--limit 500] [--mode dense|bm25|hybrid]
 """
 from __future__ import annotations
 
@@ -24,10 +24,11 @@ def main():
     ap.add_argument("--split", default="test", help="FinQA split file: train/dev/test")
     ap.add_argument("--k", type=int, default=2)
     ap.add_argument("--limit", type=int, default=500)
+    ap.add_argument("--mode", default="dense", choices=["dense", "bm25", "hybrid"])
     args = ap.parse_args()
     data = json.load(open(config.RAW_DIR / "finqa" / f"{args.split}.json"))
     random.Random(config.SEED).shuffle(data)
-    ret = Retriever(top_k=args.k)
+    ret = Retriever(top_k=args.k, mode=args.mode)
 
     any_hit, unit_recall, lat, n = 0, 0.0, [], 0
     for ex in data:
@@ -57,9 +58,10 @@ def main():
         if n >= args.limit:
             break
     res = {"k": args.k, "n": n, "any_gold_hit@k": any_hit / n, "gold_unit_recall@k": unit_recall / n,
-           "latency_incl_indexing": latency_stats(lat), "model": config.EMBED_MODEL}
+           "latency_incl_indexing": latency_stats(lat), "mode": args.mode,
+           "model": config.EMBED_MODEL if args.mode != "bm25" else "bm25"}
     print(json.dumps(res, indent=2))
-    write_json(res, config.RESULTS_DIR / f"retrieval_finqa_{args.split}_k{args.k}.json")
+    write_json(res, config.RESULTS_DIR / f"retrieval_finqa_{args.split}_k{args.k}{'' if args.mode == 'dense' else '_' + args.mode}.json")
 
 
 if __name__ == "__main__":

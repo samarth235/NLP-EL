@@ -12,3 +12,7 @@ logs/
 data/raw/
 data/cache/
 data/processed/*.jsonl
+.env
+data/audit/
+.hypothesis/
+.ruff_cache/

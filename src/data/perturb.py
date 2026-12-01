@@ -9,7 +9,7 @@ from __future__ import annotations
 import random
 import re
 
-from src.symbolic.numbers import SCALE_NAME, extract_period, extract_quantities
+from src.symbolic.numbers import extract_period, extract_quantities
 
 DIRECTION_PAIRS = [
     ("increased", "decreased"), ("increase", "decrease"), ("increases", "decreases"),

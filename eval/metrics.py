@@ -43,3 +43,50 @@ def binary_metrics(gold_pos: list[bool], pred_pos: list[bool]) -> dict:
     rec = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
     return {"precision": prec, "recall": rec, "f1": f1, "tp": tp, "fp": fp, "fn": fn}
+
+
+def bootstrap_ci(gold: list[str], pred: list[str], metric="macro_f1", n: int = 1000, seed: int = config.SEED,
+                 labels=config.LABELS) -> dict:
+    """95% percentile bootstrap interval over examples."""
+    rng = np.random.default_rng(seed)
+    g, p = np.asarray(gold), np.asarray(pred)
+    vals = []
+    for _ in range(n):
+        idx = rng.integers(0, len(g), len(g))
+        if metric == "macro_f1":
+            vals.append(f1_score(g[idx], p[idx], labels=labels, average="macro", zero_division=0))
+        else:
+            vals.append(float(np.mean(g[idx] == p[idx])))
+    lo, hi = np.percentile(vals, [2.5, 97.5])
+    return {"low": float(lo), "high": float(hi), "n_boot": n}
+
+
+def calibration(gold: list[str], probs: np.ndarray, bins: int = 15, labels=config.LABELS) -> dict:
+    """Expected calibration error (top-label), multi-class Brier score and NLL."""
+    y = np.array([labels.index(g) for g in gold])
+    conf = probs.max(1)
+    correct = probs.argmax(1) == y
+    edges = np.linspace(0, 1, bins + 1)
+    ece, table = 0.0, []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        m = (conf > lo) & (conf <= hi)
+        if m.any():
+            gap = abs(correct[m].mean() - conf[m].mean())
+            ece += m.mean() * gap
+            table.append({"bin": [float(lo), float(hi)], "n": int(m.sum()), "acc": float(correct[m].mean()),
+                          "conf": float(conf[m].mean())})
+    onehot = np.eye(len(labels))[y]
+    return {"ece": float(ece), "brier": float(((probs - onehot) ** 2).sum(1).mean()),
+            "nll": float(-np.log(np.clip(probs[np.arange(len(y)), y], 1e-12, 1)).mean()), "reliability": table}
+
+
+def guardrail_rates(gold: list[str], pred: list[str]) -> dict:
+    """Operational rates: contradiction recall, false alarms on true claims, neutral quality."""
+    g, p = np.asarray(gold), np.asarray(pred)
+    ent = g == "Entailed"
+    return {
+        "contradiction_recall": float((p[g == "Contradicted"] == "Contradicted").mean()) if (g == "Contradicted").any() else None,
+        "entailed_false_alarm_rate": float((p[ent] != "Entailed").mean()) if ent.any() else None,
+        "neutral_recall": float((p[g == "Neutral"] == "Neutral").mean()) if (g == "Neutral").any() else None,
+        "flag_any_error_recall": float((p[~ent] != "Entailed").mean()) if (~ent).any() else None,
+    }

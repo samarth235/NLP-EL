@@ -1,0 +1,22 @@
+services:
+  guardrail:
+    build: .
+    image: fin-nli-guardrail:latest
+    ports:
+      - "127.0.0.1:8000:8000"     # bind to localhost; put a TLS reverse proxy in front for remote access
+    env_file: .env
+    volumes:
+      - ./models:/app/models:ro   # fine-tuned NLI (nli-onnx-int8 at minimum)
+      - audit:/data/audit
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: {cpus: "4", memory: 4g}
+    restart: unless-stopped
+volumes:
+  audit:

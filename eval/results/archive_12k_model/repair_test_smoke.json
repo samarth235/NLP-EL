@@ -1,0 +1,97 @@
+{
+  "split": "test",
+  "pairs": 300,
+  "nli": "nli-onnx-int8",
+  "overall": {
+    "n": 300,
+    "flagged": 0.66,
+    "attempted_of_flagged": 0.494949494949495,
+    "correction_success_of_attempted": 0.9591836734693877,
+    "correct_of_all": 0.31333333333333335,
+    "verified_but_wrong_of_attempted": 0.04081632653061224,
+    "abstained_of_flagged": 0.5050505050505051
+  },
+  "per_type": {
+    "entity": {
+      "n": 49,
+      "flagged": 0.24489795918367346,
+      "attempted_of_flagged": 0.0,
+      "correction_success_of_attempted": 0.0,
+      "correct_of_all": 0.0,
+      "verified_but_wrong_of_attempted": 0.0,
+      "abstained_of_flagged": 1.0
+    },
+    "magnitude": {
+      "n": 58,
+      "flagged": 0.8793103448275862,
+      "attempted_of_flagged": 0.1568627450980392,
+      "correction_success_of_attempted": 0.75,
+      "correct_of_all": 0.10344827586206896,
+      "verified_but_wrong_of_attempted": 0.25,
+      "abstained_of_flagged": 0.8431372549019608
+    },
+    "negation": {
+      "n": 60,
+      "flagged": 0.8666666666666667,
+      "attempted_of_flagged": 0.5769230769230769,
+      "correction_success_of_attempted": 1.0,
+      "correct_of_all": 0.5,
+      "verified_but_wrong_of_attempted": 0.0,
+      "abstained_of_flagged": 0.4230769230769231
+    },
+    "period": {
+      "n": 63,
+      "flagged": 0.25396825396825395,
+      "attempted_of_flagged": 0.25,
+      "correction_success_of_attempted": 0.75,
+      "correct_of_all": 0.047619047619047616,
+      "verified_but_wrong_of_attempted": 0.25,
+      "abstained_of_flagged": 0.75
+    },
+    "unit_scale": {
+      "n": 70,
+      "flagged": 0.9571428571428572,
+      "attempted_of_flagged": 0.835820895522388,
+      "correction_success_of_attempted": 0.9821428571428571,
+      "correct_of_all": 0.7857142857142857,
+      "verified_but_wrong_of_attempted": 0.017857142857142856,
+      "abstained_of_flagged": 0.16417910447761194
+    }
+  },
+  "harmful_edit_rate": 0.013333333333333334,
+  "false_alarms_on_true_claims": 0.10666666666666667,
+  "unsupported_content_rate": 0.0,
+  "similarity_mean": 0.9688504974080729,
+  "repair_latency_per_flagged_claim": {
+    "mean_ms": 20.031602707089718,
+    "p50_ms": 16.60312500098371,
+    "p95_ms": 62.26451875372715,
+    "n": 198
+  },
+  "examples_wrong": [
+    {
+      "type": "magnitude",
+      "perturbed": "The difference in thousands in impact on net income due to compensation expense for stock options and restricted stock between 2004 and 2005 was 6130.",
+      "repaired": "The difference in thousands in impact on net income due to compensation expense for stock options and restricted stock between 2004 and 2005 was -3,680.",
+      "true": "The difference in thousands in impact on net income due to compensation expense for stock options and restricted stock between 2004 and 2005 was 613."
+    },
+    {
+      "type": "period",
+      "perturbed": "The sum of the system energy 2019s receivables from 2017 to 2014 was 187775.",
+      "repaired": "The sum of the system energy 2019s receivables from 2017 to 2014 was 111,667.",
+      "true": "The sum of the system energy 2019s receivables from 2014 to 2017 was 187775."
+    },
+    {
+      "type": "unit_scale",
+      "perturbed": "The percentage change in total operating profit of international and foodservice from the fiscal year 2018 to 2019 is 1.87 bps.",
+      "repaired": "The percentage change in total operating profit of international and foodservice from the fiscal year 2018 to 2019 is -3%.",
+      "true": "The percentage change in total operating profit of international and foodservice from the fiscal year 2018 to 2019 is 1.87%."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The change in total operating expense between 2018 and 2019 was 1014 thousand.",
+      "repaired": "The change in total operating expense between 2018 and 2019 was 1,022 thousand.",
+      "true": "The change in total operating expense between 2018 and 2019 was 926 thousand."
+    }
+  ]
+}

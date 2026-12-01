@@ -20,7 +20,7 @@ import time
 import numpy as np
 
 import config
-from eval.metrics import classification_metrics, latency_stats, per_type_accuracy
+from eval.metrics import bootstrap_ci, calibration, classification_metrics, guardrail_rates, latency_stats, per_type_accuracy
 from src.common.io import read_jsonl, write_json
 from src.nli.model import NLIModel
 from src.pipeline.fusion import fuse, symbolic_only_label
@@ -61,13 +61,16 @@ def main():
 
     def record(name, pred, lat=None, extra=None):
         m = classification_metrics(gold, pred)
+        m["macro_f1_ci95"] = bootstrap_ci(gold, pred)
+        m["rates"] = guardrail_rates(gold, pred)
         m["per_type"] = per_type_accuracy(rows, pred)
         if lat:
             m["latency_bs1"] = latency_stats(lat)
         if extra:
             m.update(extra)
         out["variants"][name] = m
-        print(f"{name:28s} macro-F1 {m['macro_f1']:.4f}  acc {m['accuracy']:.4f}"
+        ci = m["macro_f1_ci95"]
+        print(f"{name:28s} macro-F1 {m['macro_f1']:.4f} [{ci['low']:.3f}, {ci['high']:.3f}]  acc {m['accuracy']:.4f}"
               + (f"  p50 {m['latency_bs1']['p50_ms']:.1f} ms" if lat else ""))
 
     eng = SymbolicEngine()
@@ -83,9 +86,15 @@ def main():
         backends.append(("onnx_int8", str(config.NLI_ONNX_INT8_DIR), "onnx"))
 
     for tag, path, be in backends:
+        from src.pipeline.pipeline import load_temperature
+
         model = NLIModel(path, backend=be, threads=args.threads)
+        # same temperature scaling as the deployed pipeline (torch shares the FP32 ONNX fit)
+        model.temperature = load_temperature(str(config.NLI_ONNX_DIR) if be == "torch" else path)
         nli_pred, lat, probs = run_nli(model, rows)
-        record(f"nli_only[{tag}]", nli_pred, lat)
+        cal = calibration(gold, probs)
+        cal.pop("reliability")
+        record(f"nli_only[{tag}]", nli_pred, lat, extra={"calibration": cal, "temperature": model.temperature})
         for mode in ("strong", "gated", "strict"):
             fused = [fuse(s, n, mode, p_entailed=float(p[0]))[0] for s, n, p in zip(syms, nli_pred, probs)]
             record(f"fused_{mode}[{tag}]", fused)

@@ -42,6 +42,7 @@ class NLIModel:
         from transformers import AutoConfig, AutoTokenizer
 
         self.path, self.backend, self.device, self.max_length = str(path), backend, device, max_length
+        self.temperature = 1.0  # set from release/calibration.json by the pipeline
         self.tok = AutoTokenizer.from_pretrained(self.path)
         cfg = AutoConfig.from_pretrained(self.path)
         self.perm = _label_perm(cfg.id2label)
@@ -64,6 +65,15 @@ class NLIModel:
         else:
             raise ValueError(backend)
 
+    def logits(self, premises: list[str], hypotheses: list[str], batch_size: int = 16) -> np.ndarray:
+        """Raw logits in our label order (used to fit the temperature)."""
+        t, self.temperature = self.temperature, 1.0
+        try:
+            p = self.predict_proba(premises, hypotheses, batch_size)
+        finally:
+            self.temperature = t
+        return np.log(np.clip(p, 1e-12, 1.0))  # log-softmax: same argmax and same calibration fit
+
     def predict_proba(self, premises: list[str], hypotheses: list[str], batch_size: int = 16) -> np.ndarray:
         out = []
         for i in range(0, len(premises), batch_size):
@@ -80,7 +90,7 @@ class NLIModel:
                                padding=True, return_tensors="np")
                 feeds = {k: v.astype(np.int64) for k, v in enc.items() if k in self.input_names}
                 logits = self.sess.run(None, feeds)[0]
-            out.append(_softmax(logits)[:, self.perm])
+            out.append(_softmax(logits / self.temperature)[:, self.perm])
         return np.concatenate(out) if out else np.zeros((0, 3))
 
     def predict(self, premises: list[str], hypotheses: list[str], batch_size: int = 16) -> list[str]:

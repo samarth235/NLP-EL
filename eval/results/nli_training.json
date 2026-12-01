@@ -1,283 +1,272 @@
 {
+  "stages": [
+    {
+      "name": "full-data epoch 1",
+      "data": "43,780 train pairs",
+      "from": "microsoft/deberta-v3-small",
+      "args": {
+        "model": "microsoft/deberta-v3-small",
+        "out": "models/nli-deberta-v3-small-fin-full",
+        "epochs": 3,
+        "lr": 2e-05,
+        "bs": 16,
+        "max_length": 256,
+        "limit": null,
+        "val_limit": null,
+        "hard_neg_weight": 1.0,
+        "grad_accum": 1,
+        "device": "mps",
+        "pad_multiple": 64,
+        "seed": 42
+      },
+      "history": [
+        {
+          "epoch": 1,
+          "macro_f1": 0.8468,
+          "accuracy": 0.8469,
+          "per_type": {
+            "entity": {
+              "acc": 0.821
+            },
+            "entity/table_row": {
+              "acc": 0.821
+            },
+            "magnitude": {
+              "acc": 0.308
+            },
+            "magnitude/div10": {
+              "acc": 0.256
+            },
+            "magnitude/small": {
+              "acc": 0.248
+            },
+            "magnitude/x10": {
+              "acc": 0.415
+            },
+            "negation": {
+              "acc": 0.923
+            },
+            "negation/direction_word": {
+              "acc": 0.542
+            },
+            "negation/insert_not": {
+              "acc": 0.997
+            },
+            "neutral": {
+              "acc": 0.921
+            },
+            "neutral/other_doc": {
+              "acc": 0.98
+            },
+            "neutral/same_doc": {
+              "acc": 0.776
+            },
+            "none": {
+              "acc": 0.908
+            },
+            "period": {
+              "acc": 0.545
+            },
+            "period/swap_years_order": {
+              "acc": 0.705
+            },
+            "period/year_in_evidence": {
+              "acc": 0.287
+            },
+            "period/year_shift": {
+              "acc": 0.371
+            },
+            "period/yoy_qoq": {
+              "acc": 0.0
+            },
+            "unit_scale": {
+              "acc": 0.991
+            },
+            "unit_scale/pct_to_bps": {
+              "acc": 1.0
+            },
+            "unit_scale/scale_word": {
+              "acc": 0.98
+            }
+          }
+        }
+      ],
+      "note": "Full-data run (43,780 pairs). The process was stopped during epoch 2 when the session ended; the checkpoint saved after epoch 1 is the released model. History reconstructed from logs/train_full_run1.log."
+    },
+    {
+      "name": "fine-tune on 15k subset",
+      "data": "15,000-pair random subset (now data/processed/train.jsonl)",
+      "from": "stage 1 checkpoint",
+      "args": {
+        "model": "models/nli-deberta-v3-small-fin-full",
+        "out": "models/nli-deberta-v3-small-fin-15k",
+        "epochs": 1,
+        "lr": 1.5e-05,
+        "bs": 16,
+        "max_length": 256,
+        "limit": 15000,
+        "val_limit": null,
+        "hard_neg_weight": 1.0,
+        "grad_accum": 1,
+        "device": "mps",
+        "pad_multiple": 64,
+        "results_name": "nli_training_15k_ft.json"
+      },
+      "history": [
+        {
+          "macro_f1": 0.8573305577078024,
+          "accuracy": 0.8573794626426205,
+          "per_class": {
+            "Entailed": {
+              "precision": 0.7427681352914998,
+              "recall": 0.9205736348593492,
+              "f1-score": 0.822167487684729,
+              "support": 1813.0
+            },
+            "Contradicted": {
+              "precision": 0.9150280898876404,
+              "recall": 0.7206858407079646,
+              "f1-score": 0.8063118811881188,
+              "support": 1808.0
+            },
+            "Neutral": {
+              "precision": 0.9568916619398752,
+              "recall": 0.9305019305019305,
+              "f1-score": 0.9435123042505593,
+              "support": 1813.0
+            }
+          },
+          "confusion_matrix": {
+            "labels": [
+              "Entailed",
+              "Contradicted",
+              "Neutral"
+            ],
+            "matrix": [
+              [
+                1669,
+                104,
+                40
+              ],
+              [
+                469,
+                1303,
+                36
+              ],
+              [
+                109,
+                17,
+                1687
+              ]
+            ]
+          },
+          "per_type": {
+            "entity": {
+              "acc": 0.790633608815427,
+              "n": 363
+            },
+            "entity/table_row": {
+              "acc": 0.790633608815427,
+              "n": 363
+            },
+            "magnitude": {
+              "acc": 0.3394736842105263,
+              "n": 380
+            },
+            "magnitude/div10": {
+              "acc": 0.3082706766917293,
+              "n": 133
+            },
+            "magnitude/small": {
+              "acc": 0.26495726495726496,
+              "n": 117
+            },
+            "magnitude/x10": {
+              "acc": 0.43846153846153846,
+              "n": 130
+            },
+            "negation": {
+              "acc": 0.9175824175824175,
+              "n": 364
+            },
+            "negation/direction_word": {
+              "acc": 0.5254237288135594,
+              "n": 59
+            },
+            "negation/insert_not": {
+              "acc": 0.9934426229508196,
+              "n": 305
+            },
+            "neutral": {
+              "acc": 0.9305019305019305,
+              "n": 1813
+            },
+            "neutral/other_doc": {
+              "acc": 0.986046511627907,
+              "n": 1290
+            },
+            "neutral/same_doc": {
+              "acc": 0.7934990439770554,
+              "n": 523
+            },
+            "none": {
+              "acc": 0.9205736348593492,
+              "n": 1813
+            },
+            "period": {
+              "acc": 0.5949720670391061,
+              "n": 358
+            },
+            "period/swap_years_order": {
+              "acc": 0.7777777777777778,
+              "n": 207
+            },
+            "period/year_in_evidence": {
+              "acc": 0.2625,
+              "n": 80
+            },
+            "period/year_shift": {
+              "acc": 0.44285714285714284,
+              "n": 70
+            },
+            "period/yoy_qoq": {
+              "acc": 0.0,
+              "n": 1
+            },
+            "unit_scale": {
+              "acc": 0.9912536443148688,
+              "n": 343
+            },
+            "unit_scale/pct_to_bps": {
+              "acc": 1.0,
+              "n": 194
+            },
+            "unit_scale/scale_word": {
+              "acc": 0.9798657718120806,
+              "n": 149
+            }
+          },
+          "epoch": 1,
+          "train_loss": 0.37175188777543333
+        }
+      ]
+    }
+  ],
   "args": {
-    "model": "microsoft/deberta-v3-small",
-    "out": "/Users/samartha/Documents/RVCE/5th sem/NLP EL/fin-nli-guardrail/models/nli-deberta-v3-small-fin",
-    "epochs": 2,
-    "lr": 2e-05,
+    "model": "models/nli-deberta-v3-small-fin-full",
+    "out": "models/nli-deberta-v3-small-fin-15k",
+    "epochs": 1,
+    "lr": 1.5e-05,
     "bs": 16,
     "max_length": 256,
-    "limit": 12000,
-    "val_limit": 1500,
+    "limit": 15000,
+    "val_limit": null,
     "hard_neg_weight": 1.0,
     "grad_accum": 1,
     "device": "mps",
-    "pad_multiple": 64
+    "pad_multiple": 64,
+    "results_name": "nli_training_15k_ft.json"
   },
-  "best_val_macro_f1": 0.7496575042251838,
-  "history": [
-    {
-      "macro_f1": 0.7083936756824335,
-      "accuracy": 0.7153333333333334,
-      "per_class": {
-        "Entailed": {
-          "precision": 0.7035928143712575,
-          "recall": 0.46534653465346537,
-          "f1-score": 0.5601907032181168,
-          "support": 505.0
-        },
-        "Contradicted": {
-          "precision": 0.6178343949044586,
-          "recall": 0.7432950191570882,
-          "f1-score": 0.6747826086956522,
-          "support": 522.0
-        },
-        "Neutral": {
-          "precision": 0.8364312267657993,
-          "recall": 0.9513742071881607,
-          "f1-score": 0.8902077151335311,
-          "support": 473.0
-        }
-      },
-      "confusion_matrix": {
-        "labels": [
-          "Entailed",
-          "Contradicted",
-          "Neutral"
-        ],
-        "matrix": [
-          [
-            235,
-            222,
-            48
-          ],
-          [
-            94,
-            388,
-            40
-          ],
-          [
-            5,
-            18,
-            450
-          ]
-        ]
-      },
-      "per_type": {
-        "entity": {
-          "acc": 0.808695652173913,
-          "n": 115
-        },
-        "entity/table_row": {
-          "acc": 0.808695652173913,
-          "n": 115
-        },
-        "magnitude": {
-          "acc": 0.6764705882352942,
-          "n": 102
-        },
-        "magnitude/div10": {
-          "acc": 0.7,
-          "n": 40
-        },
-        "magnitude/small": {
-          "acc": 0.65625,
-          "n": 32
-        },
-        "magnitude/x10": {
-          "acc": 0.6666666666666666,
-          "n": 30
-        },
-        "negation": {
-          "acc": 0.8738738738738738,
-          "n": 111
-        },
-        "negation/direction_word": {
-          "acc": 0.5909090909090909,
-          "n": 22
-        },
-        "negation/insert_not": {
-          "acc": 0.9438202247191011,
-          "n": 89
-        },
-        "neutral": {
-          "acc": 0.9513742071881607,
-          "n": 473
-        },
-        "neutral/other_doc": {
-          "acc": 0.9848484848484849,
-          "n": 330
-        },
-        "neutral/same_doc": {
-          "acc": 0.8741258741258742,
-          "n": 143
-        },
-        "none": {
-          "acc": 0.46534653465346537,
-          "n": 505
-        },
-        "period": {
-          "acc": 0.4807692307692308,
-          "n": 104
-        },
-        "period/swap_years_order": {
-          "acc": 0.4745762711864407,
-          "n": 59
-        },
-        "period/year_in_evidence": {
-          "acc": 0.48,
-          "n": 25
-        },
-        "period/year_shift": {
-          "acc": 0.5,
-          "n": 20
-        },
-        "unit_scale": {
-          "acc": 0.8777777777777778,
-          "n": 90
-        },
-        "unit_scale/pct_to_bps": {
-          "acc": 1.0,
-          "n": 58
-        },
-        "unit_scale/scale_word": {
-          "acc": 0.65625,
-          "n": 32
-        }
-      },
-      "epoch": 1,
-      "train_loss": 0.7580596760908762
-    },
-    {
-      "macro_f1": 0.7496575042251838,
-      "accuracy": 0.756,
-      "per_class": {
-        "Entailed": {
-          "precision": 0.6036269430051814,
-          "recall": 0.9227722772277228,
-          "f1-score": 0.7298355520751761,
-          "support": 505.0
-        },
-        "Contradicted": {
-          "precision": 0.8953488372093024,
-          "recall": 0.4425287356321839,
-          "f1-score": 0.5923076923076923,
-          "support": 522.0
-        },
-        "Neutral": {
-          "precision": 0.9297872340425531,
-          "recall": 0.9238900634249472,
-          "f1-score": 0.926829268292683,
-          "support": 473.0
-        }
-      },
-      "confusion_matrix": {
-        "labels": [
-          "Entailed",
-          "Contradicted",
-          "Neutral"
-        ],
-        "matrix": [
-          [
-            466,
-            22,
-            17
-          ],
-          [
-            275,
-            231,
-            16
-          ],
-          [
-            31,
-            5,
-            437
-          ]
-        ]
-      },
-      "per_type": {
-        "entity": {
-          "acc": 0.28695652173913044,
-          "n": 115
-        },
-        "entity/table_row": {
-          "acc": 0.28695652173913044,
-          "n": 115
-        },
-        "magnitude": {
-          "acc": 0.12745098039215685,
-          "n": 102
-        },
-        "magnitude/div10": {
-          "acc": 0.15,
-          "n": 40
-        },
-        "magnitude/small": {
-          "acc": 0.03125,
-          "n": 32
-        },
-        "magnitude/x10": {
-          "acc": 0.2,
-          "n": 30
-        },
-        "negation": {
-          "acc": 0.8108108108108109,
-          "n": 111
-        },
-        "negation/direction_word": {
-          "acc": 0.045454545454545456,
-          "n": 22
-        },
-        "negation/insert_not": {
-          "acc": 1.0,
-          "n": 89
-        },
-        "neutral": {
-          "acc": 0.9238900634249472,
-          "n": 473
-        },
-        "neutral/other_doc": {
-          "acc": 0.9696969696969697,
-          "n": 330
-        },
-        "neutral/same_doc": {
-          "acc": 0.8181818181818182,
-          "n": 143
-        },
-        "none": {
-          "acc": 0.9227722772277228,
-          "n": 505
-        },
-        "period": {
-          "acc": 0.07692307692307693,
-          "n": 104
-        },
-        "period/swap_years_order": {
-          "acc": 0.0847457627118644,
-          "n": 59
-        },
-        "period/year_in_evidence": {
-          "acc": 0.08,
-          "n": 25
-        },
-        "period/year_shift": {
-          "acc": 0.05,
-          "n": 20
-        },
-        "unit_scale": {
-          "acc": 0.9666666666666667,
-          "n": 90
-        },
-        "unit_scale/pct_to_bps": {
-          "acc": 1.0,
-          "n": 58
-        },
-        "unit_scale/scale_word": {
-          "acc": 0.90625,
-          "n": 32
-        }
-      },
-      "epoch": 2,
-      "train_loss": 0.5133191428184509
-    }
-  ]
+  "best_val_macro_f1": 0.8573305577078024,
+  "note": "Released model = stage 2. Total training: 1 epoch on 43,780 pairs + 1 epoch on a 15,000-pair subset, Apple M-series GPU (MPS)."
 }

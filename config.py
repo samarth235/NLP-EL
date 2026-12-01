@@ -32,6 +32,7 @@ EMBED_QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 NLI_BASE_MODEL = "microsoft/deberta-v3-small"
 ZERO_SHOT_NLI_MODEL = "cross-encoder/nli-deberta-v3-small"
 SPACY_MODEL = "en_core_web_sm"
+REPAIR_MODEL = "google/flan-t5-small"  # optional neural fallback for repair
 
 NLI_CHECKPOINT_DIR = MODELS_DIR / "nli-deberta-v3-small-fin"
 NLI_ONNX_DIR = MODELS_DIR / "nli-onnx"
@@ -54,6 +55,15 @@ NEUTRAL_PER_POSITIVE = 1  # neutral claims per true claim
 
 # Retrieval
 TOP_K = 2
+RETRIEVAL_MODE = "dense"     # dense | bm25 | hybrid  (see eval/eval_retrieval.py)
+# Claims whose best evidence has a dense cosine score below this are reported as
+# "no_evidence" (0 disables). Set from the retrieval evaluation, not from test data.
+MIN_EVIDENCE_SCORE = 0.0
+
+# Calibration / abstention
+CALIBRATION_FILE = ROOT / "release" / "calibration.json"   # temperature per model (fit on val)
+# NLI-only verdicts with calibrated confidence below this become status "uncertain".
+ABSTAIN_BELOW = 0.5
 
 # Symbolic engine
 REL_TOLERANCE = 0.005  # 0.5% relative tolerance for "same number"
@@ -64,7 +74,7 @@ UNMATCHED_POLICY = "inconsistent"
 
 # Fusion: unanchored symbolic findings override NLI only when NLI's P(Entailed) < tau.
 # Tuned on val with `python -m eval.tune_fusion` (1.0 = always override).
-FUSION_TAU = 0.85
+FUSION_TAU = 0.9
 
 
 def set_seed(seed: int = SEED) -> None:

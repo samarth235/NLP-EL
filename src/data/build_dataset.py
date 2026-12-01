@@ -151,7 +151,7 @@ def build_pairs(recs: list[dict], rng: random.Random) -> list[dict]:
                 out.append({**base, "claim": new_claim, "evidence": new_ev or r["evidence"],
                             "label": "Contradicted", "perturbation_type": ptype, "perturbation_subtype": sub})
 
-        for k in range(config.NEUTRAL_PER_POSITIVE):
+        for _k in range(config.NEUTRAL_PER_POSITIVE):
             # half "hard" neutrals: same document, different (disjoint) evidence
             same = [o for o in by_doc[r["doc_id"]] if o["qid"] != r["qid"]
                     and not set(o["gold_keys"]) & set(r["gold_keys"]) and o["evidence"] != r["evidence"]]

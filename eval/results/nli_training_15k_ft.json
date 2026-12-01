@@ -1,0 +1,156 @@
+{
+  "args": {
+    "model": "models/nli-deberta-v3-small-fin-full",
+    "out": "models/nli-deberta-v3-small-fin-15k",
+    "epochs": 1,
+    "lr": 1.5e-05,
+    "bs": 16,
+    "max_length": 256,
+    "limit": 15000,
+    "val_limit": null,
+    "hard_neg_weight": 1.0,
+    "grad_accum": 1,
+    "device": "mps",
+    "pad_multiple": 64,
+    "results_name": "nli_training_15k_ft.json"
+  },
+  "best_val_macro_f1": 0.8573305577078024,
+  "history": [
+    {
+      "macro_f1": 0.8573305577078024,
+      "accuracy": 0.8573794626426205,
+      "per_class": {
+        "Entailed": {
+          "precision": 0.7427681352914998,
+          "recall": 0.9205736348593492,
+          "f1-score": 0.822167487684729,
+          "support": 1813.0
+        },
+        "Contradicted": {
+          "precision": 0.9150280898876404,
+          "recall": 0.7206858407079646,
+          "f1-score": 0.8063118811881188,
+          "support": 1808.0
+        },
+        "Neutral": {
+          "precision": 0.9568916619398752,
+          "recall": 0.9305019305019305,
+          "f1-score": 0.9435123042505593,
+          "support": 1813.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "Entailed",
+          "Contradicted",
+          "Neutral"
+        ],
+        "matrix": [
+          [
+            1669,
+            104,
+            40
+          ],
+          [
+            469,
+            1303,
+            36
+          ],
+          [
+            109,
+            17,
+            1687
+          ]
+        ]
+      },
+      "per_type": {
+        "entity": {
+          "acc": 0.790633608815427,
+          "n": 363
+        },
+        "entity/table_row": {
+          "acc": 0.790633608815427,
+          "n": 363
+        },
+        "magnitude": {
+          "acc": 0.3394736842105263,
+          "n": 380
+        },
+        "magnitude/div10": {
+          "acc": 0.3082706766917293,
+          "n": 133
+        },
+        "magnitude/small": {
+          "acc": 0.26495726495726496,
+          "n": 117
+        },
+        "magnitude/x10": {
+          "acc": 0.43846153846153846,
+          "n": 130
+        },
+        "negation": {
+          "acc": 0.9175824175824175,
+          "n": 364
+        },
+        "negation/direction_word": {
+          "acc": 0.5254237288135594,
+          "n": 59
+        },
+        "negation/insert_not": {
+          "acc": 0.9934426229508196,
+          "n": 305
+        },
+        "neutral": {
+          "acc": 0.9305019305019305,
+          "n": 1813
+        },
+        "neutral/other_doc": {
+          "acc": 0.986046511627907,
+          "n": 1290
+        },
+        "neutral/same_doc": {
+          "acc": 0.7934990439770554,
+          "n": 523
+        },
+        "none": {
+          "acc": 0.9205736348593492,
+          "n": 1813
+        },
+        "period": {
+          "acc": 0.5949720670391061,
+          "n": 358
+        },
+        "period/swap_years_order": {
+          "acc": 0.7777777777777778,
+          "n": 207
+        },
+        "period/year_in_evidence": {
+          "acc": 0.2625,
+          "n": 80
+        },
+        "period/year_shift": {
+          "acc": 0.44285714285714284,
+          "n": 70
+        },
+        "period/yoy_qoq": {
+          "acc": 0.0,
+          "n": 1
+        },
+        "unit_scale": {
+          "acc": 0.9912536443148688,
+          "n": 343
+        },
+        "unit_scale/pct_to_bps": {
+          "acc": 1.0,
+          "n": 194
+        },
+        "unit_scale/scale_word": {
+          "acc": 0.9798657718120806,
+          "n": 149
+        }
+      },
+      "epoch": 1,
+      "train_loss": 0.37175188777543333
+    }
+  ]
+}

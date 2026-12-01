@@ -1,0 +1,28 @@
+{
+  "hardware": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "processor": "arm",
+    "cpu_count": 11,
+    "python": "3.13.1"
+  },
+  "threads": 4,
+  "nli": "/Users/samartha/Documents/RVCE/5th sem/NLP EL/fin-nli-guardrail/models/nli-onnx-int8",
+  "backend": "onnx",
+  "claims_per_response": 6,
+  "stages_ms_mean": {
+    "decompose": 6.905470800484181,
+    "index_sources": 0.029427050685626455,
+    "retrieve": 38.501252150308574,
+    "symbolic": 1.8653293511306401,
+    "nli": 91.68366870071623,
+    "total_excl_indexing": 138.95572100263962
+  },
+  "stages_ms_p95": {
+    "decompose": 10.355160749168135,
+    "index_sources": 0.045822948595741764,
+    "retrieve": 70.52428269889788,
+    "symbolic": 1.9827295040158792,
+    "nli": 102.61740420282877,
+    "total_excl_indexing": 175.14667350405944
+  }
+}

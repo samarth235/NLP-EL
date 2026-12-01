@@ -1,0 +1,22 @@
+# Opt-in: end-to-end tests with the real models (needs a model release to fetch).
+name: model-tests
+on:
+  workflow_dispatch:
+    inputs:
+      hf_repo: {description: "Hugging Face model repo", required: true}
+      revision: {description: "commit sha of the model repo", required: true}
+permissions:
+  contents: read
+jobs:
+  slow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip}
+      - run: |
+          pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.5,<3"
+          pip install -r requirements-dev.txt
+          python -m spacy download en_core_web_sm
+      - run: python -m src.models.fetch --repo "${{ inputs.hf_repo }}" --revision "${{ inputs.revision }}" --only nli-onnx-int8
+      - run: pytest -q -m slow

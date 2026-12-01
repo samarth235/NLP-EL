@@ -1,186 +1,287 @@
 # fin-nli-guardrail
 
-A neuro-symbolic guardrail that checks claims in LLM-written financial text against
-source documents. Each response is split into atomic claims, each claim is matched to
-evidence sentences, and each claim gets two checks: a deterministic **symbolic engine**
-for numbers, units, periods and direction, and a fine-tuned **DeBERTa-v3-small NLI**
-model. The two verdicts are then combined into one: Entailed, Contradicted or Neutral.
+A neuro-symbolic guardrail that checks LLM-written financial text against source
+documents. It splits a response into atomic claims and finds evidence sentences or table
+rows for each claim. Each claim then gets a verdict from two checks combined: a
+deterministic **symbolic engine** (numbers, units, scale, periods, direction, simple
+arithmetic) and a fine-tuned **DeBERTa-v3-small NLI** model. Contradicted claims can get
+an **evidence-grounded repair**. Every repair is re-verified, and none is applied until a
+person approves it.
 
 ```
-response ──► decompose (spaCy + coref) ──► retrieve (BGE-small, top-2)
-                                              │
-                         ┌────────────────────┴───────────────────┐
-                  symbolic engine                         NLI (DeBERTa-v3-small,
-            numbers / units / periods /                     ONNX INT8 on CPU)
-             direction / derivations
-                         └────────────────────┬───────────────────┘
-                                         fusion rule ──► per-claim verdict + reasons
+response ─► decompose (spaCy + rule coref) ─► retrieve (BGE-small, top-2, citations)
+                                                │
+                       ┌────────────────────────┴───────────────────────┐
+                symbolic engine                                NLI (DeBERTa-v3-small,
+        numbers / units / periods / direction /                ONNX INT8, temperature-
+              derivations / near-misses                        calibrated)
+                       └────────────────────────┬───────────────────────┘
+                                         gated fusion ─► verdict + status + reasons + evidence
+                                                │
+                                   repair (optional) ─► proposed edits, re-verified ─► human approval
 ```
 
-## Setup
+**Status:** an advanced research prototype with a working local service, not a
+certified product. What is measured, and what is not, is listed under
+[Results](#results) and [Not done / limitations](#not-done--limitations).
+
+## Quick start
 
 ```bash
-python3.13 -m venv .venv && source .venv/bin/activate   # 3.10+ works
-pip install -r requirements.txt
+python3.13 -m venv .venv && source .venv/bin/activate      # Python 3.10+ works
+pip install -r requirements.lock                           # exact versions (or requirements.txt for ranges)
 python -m spacy download en_core_web_sm
 ```
+
+To get the models, either train them locally (below) or fetch a published release:
+
+```bash
+python -m src.models.fetch --repo <hf-repo> --revision <sha>
+```
+
+### Command line
+
+```bash
+python -m src.pipeline.cli --response-file examples/llm_summary.txt --source examples/source_10k_excerpt.txt
+```
+
+### API and review UI
+
+```bash
+GUARDRAIL_ALLOW_ANONYMOUS=1 uvicorn src.api.app:create_app --factory --port 8000
+```
+
+Then open http://localhost:8000 for the review UI, or http://localhost:8000/docs for the
+API schema.
+
+### Docker
+
+```bash
+cp .env.example .env        # set GUARDRAIL_API_KEYS
+docker compose up -d --build
+```
+
+The fine-tuned models are mounted read-only from `./models`.
+
+### Integration example
+
+[`examples/integration_client.py`](examples/integration_client.py) shows how a RAG app
+calls `/v1/repair` and decides whether to show the answer, show a corrected answer, or
+send it for review.
 
 ## Reproduce
 
 | Step | Command |
 | --- | --- |
-| Download datasets | `python -m src.data.download` |
+| Download data (pinned commits, SHA-256 checked) | `python -m src.data.download` |
 | Build claim/evidence pairs | `python -m src.data.build_dataset` |
-| Label-quality sample (100) | `python -m src.data.inspect_sample` (writes `data/processed/inspect_train_100.md`) |
-| Unit tests | `pytest -q` |
-| Symbolic engine alone | `python -m eval.eval_symbolic --split val --show-errors 10` |
-| Retrieval recall@2 | `python -m eval.eval_retrieval --k 2` |
-| Baselines (cosine, zero-shot NLI) | `python -m eval.run_baselines` |
-| Train NLI (GPU recommended) | `python -m src.nli.train` or `notebooks/train_nli_colab.ipynb` |
+| Record / check data hashes | `python -m src.data.manifest [--check]` |
+| Tests (unit, property, API) | `pytest -q -m "not slow"` |
+| Integration tests with real models | `pytest -q -m slow` |
+| Train NLI | `python -m src.nli.train [--limit 15000]` or `notebooks/train_nli_colab.ipynb` |
 | Export ONNX + INT8 | `python -m src.nli.export_onnx` |
-| Test set + ablations | `python -m eval.evaluate --split test` |
-| RAGTruth spans | `python -m eval.eval_ragtruth --limit 300 [--coref none] [--task Summary]` |
-| HaluEval-QA | `python -m eval.eval_halueval --limit 1000` |
-| CLI | `python -m src.pipeline.cli --response "..." --source filing.txt` |
+| Model manifest (hashes) | `python -m src.models.manifest [--check]` |
+| Temperature calibration (val) | `python -m eval.calibrate` (and `--nli models/nli-onnx`) |
+| Fusion τ (val, calibrated) | `python -m eval.tune_fusion` |
+| Test set and ablations (CIs, calibration, rates) | `python -m eval.evaluate --split test` |
+| Repair evaluation | `python -m eval.eval_repair` |
+| Baselines: cosine, zero-shot NLI | `python -m eval.run_baselines` |
+| Baseline: LLM-as-a-judge (sends data to the Anthropic API) | `python -m eval.run_llm_judge --limit 500 --allow-external-api` |
+| Retrieval (dense / BM25 / hybrid) | `python -m eval.eval_retrieval --mode dense` |
+| Symbolic engine alone | `python -m eval.eval_symbolic --split val` |
+| RAGTruth / HaluEval | `python -m eval.eval_ragtruth --limit 150`, `python -m eval.eval_halueval --limit 500` |
+| FinBench-QA-Hallucination (local copy) | `python -m eval.eval_finbench --file <path>` |
+| Latency | `python -m eval.benchmark_latency --threads 4` |
 
-Results are written to `eval/results/*.json`.
+All results are written to `eval/results/*.json`. Results from the earlier 12k-sample
+model are kept in `eval/results/archive_12k_model/`.
 
 ## Layout
 
 ```
-config.py                 paths, seeds, model names, hyperparameters
-src/data/                 download, QA→claim conversion, perturbations, dataset builder
-src/symbolic/             number extraction/normalisation + consistency engine
-src/decompose/            claim decomposer (spaCy clause split + coreference)
-src/retrieve/             BGE-small dense retrieval with an embedding cache
-src/nli/                  NLI training loop, inference wrapper (torch / ONNX), export + INT8
-src/pipeline/             fusion rule, Guardrail.verify(), CLI
-eval/                     metrics, baselines, ablations, RAGTruth, HaluEval, retrieval
-tests/                    pytest suite (60+ hand-written symbolic cases)
-notebooks/                Colab/Kaggle training notebook
+config.py            paths, seeds, model names, thresholds
+src/data/            pinned download, QA→claim templates, perturbations, dataset builder, data manifest
+src/symbolic/        number/period extraction and the consistency engine
+src/decompose/       claim decomposer (spaCy clause split + coreference)
+src/retrieve/        dense / BM25 / hybrid retrieval with citation offsets
+src/nli/             NLI training, inference (torch / ONNX, temperature), export + INT8
+src/pipeline/        fusion, Guardrail.verify() / repair(), CLI
+src/repair/          evidence-grounded repair with re-verification
+src/sources/         safe TXT/PDF/HTML parsing and the SEC EDGAR adapter
+src/api/             FastAPI service, auth, rate limits, audit log, metrics, review UI
+src/models/          model manifest and pinned fetch
+eval/                metrics, baselines, ablations, calibration, repair, RAGTruth, HaluEval, FinBench, latency
+tests/               unit, property/fuzz, API contract, sources, integration (slow)
+docs/                API reference and operations runbook
 ```
 
-## Dataset
+Also see [MODEL_CARD.md](MODEL_CARD.md), [DATA_CARD.md](DATA_CARD.md),
+[SECURITY.md](SECURITY.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-`data/processed/{train,val,test}.jsonl` contains these fields: `claim`, `evidence`,
-`label`, `perturbation_type`, `perturbation_subtype`, `doc_id`, `source`, `qid`.
+## How it decides
 
-* **Entailed**: each FinQA / TAT-QA question and answer is turned into a statement by
-  rule-based templates (`src/data/claims.py`). The gold evidence (text plus linearised
-  table rows) is the premise. FinQA's `answer` string sometimes disagrees with its own
-  executed program, so the builder only uses the string when it matches `exe_ans`.
-* **Contradicted**: five kinds of perturbation, balanced by always trying the
-  least-used kind first:
-  * negation: direction-word flip or inserted *not*
-  * magnitude: ×10, ÷10, or a small ±8–35% shift
-  * unit/scale: million↔billion, %↔bps
-  * period: years swapped, the year replaced by another year in the evidence, ±1 year, quarter, YoY↔QoQ
-  * entity: the table row (line item) swapped for another row of the same table, with that row added to the evidence so the claim is a real contradiction
-* **Neutral**: a claim from another company's document (`other_doc`), or a claim from
-  the same filing whose gold evidence is disjoint (`same_doc`, the harder case).
-* The split is by **document** (80/10/10) and the builder asserts there is no
-  train/test overlap.
+### Fusion (`src/pipeline/fusion.py`)
 
-## Fusion rule
+The plan's rule, "symbolic inconsistent always overrides", is `--fusion strict`. It scores
+only 0.547 macro-F1 on test because it over-flags. The default `gated` rule works as
+follows:
 
-The plan's rule is that a symbolic `inconsistent` overrides NLI. This is the
-`--fusion strict` option, and on the test set it scores only 0.497 macro-F1. The default
-`gated` rule works as follows:
+* An **anchored** finding always overrides NLI. Anchored means it is tied to a specific
+  evidence number: a scale, unit or ×10 distortion, a value taken from the wrong year, a
+  reversed change, or the wrong direction in the clause that holds the number.
+* Any other inconsistency, such as a number that is not found, overrides only if NLI does
+  not say Neutral and NLI's calibrated P(Entailed) is below τ = 0.9. τ was tuned on the
+  validation split.
 
-* An *anchored* finding always overrides NLI. Anchored means the finding is tied to a
-  specific evidence number: a scale/unit/×10 distortion, a value taken from the wrong
-  year, a reversed change, or the wrong direction in the clause that holds the number.
-* Any other inconsistency, such as a number that is not found or a year that is not
-  mentioned, overrides NLI only when NLI does not say Neutral and NLI's P(Entailed) is
-  below τ. τ = 0.85 was tuned on val (`python -m eval.tune_fusion`).
+### Claim status
 
-## Results so far (local run, 30 Nov 2026)
+| Status | Meaning |
+| --- | --- |
+| `supported` | the evidence supports the claim |
+| `contradicted` | the evidence contradicts the claim |
+| `unsupported` | the sources do not cover the claim |
+| `uncertain` | the verdict rests on NLI alone, and its calibrated confidence is below 0.5 |
+| `no_evidence` | retrieval found nothing relevant enough (threshold is off by default) |
 
-The NLI model in these results was trained **locally on a 12k-pair subsample for 2
-epochs** (MPS). A full-data run on a GPU should improve the NLI numbers.
+### Repair (`src/repair/`)
 
-Test split: 5,370 pairs from 524 held-out documents. Metric is macro-F1.
+Candidate edits are tried in this order:
 
-| System | Macro-F1 | Notes |
-| --- | --- | --- |
-| Zero-shot NLI (`cross-encoder/nli-deberta-v3-small`) | 0.429 | baseline B |
-| Cosine BGE-small, two thresholds tuned on val | 0.586 | baseline A |
-| Symbolic only | 0.420 | |
-| Fine-tuned NLI only (torch / ONNX FP32) | 0.753 | p50 24 / 22 ms per pair (bs=1) |
-| Fine-tuned NLI only (ONNX INT8) | 0.722 | p50 10.6 ms; −3.1 pt from quantisation |
-| **NLI + symbolic, gated fusion (FP32)** | **0.792** | |
-| NLI + symbolic, gated fusion (INT8) | 0.776 | |
-| NLI + symbolic, strong-only | 0.687 | |
-| NLI + symbolic, strict (plan rule) | 0.497 | |
+1. Fix the year when the figure is reported for another year.
+2. Replace a wrong number with the evidence value it distorts (scale/unit/×10
+   near-miss, value from the wrong year, or the only plausible evidence value or
+   derivation).
+3. Fix the unit or scale word of a derived figure.
+4. Remove an inserted "not".
+5. Flip a direction word.
 
-Per-type accuracy on test, NLI only → gated fusion (FP32):
+A candidate is accepted only if, on the same evidence, the symbolic engine finds every
+number supported and the fused verdict is Entailed. Otherwise the claim is returned as
+`needs_review`. Neutral claims are never "fixed". An optional Flan-T5-small fallback
+passes the same gate plus a similarity check. Edits are mapped back to exact character
+offsets in the original response, and the original text is never modified.
 
-| Type | NLI only | Gated fusion |
-| --- | --- | --- |
-| magnitude | 0.04 | 0.89 |
-| period | 0.07 | 0.35 |
-| unit/scale | 0.97 | 1.00 |
-| negation | 0.84 | 0.90 |
-| entity (row swap) | 0.28 | 0.36 |
-| neutral | 0.92 | 0.89 |
-| entailed | 0.93 | 0.78 |
+## Results
 
-The fall on entailed claims comes from symbolic false positives on complex arithmetic.
+Measured 1 Dec 2026 on an Apple-Silicon laptop (macOS, Python 3.13, plugged in). Hardware
+details are in each result file.
 
-The symbolic engine catches exactly the numeric errors that NLI misses.
+### Model and data
 
-Symbolic engine alone, on val:
+* **Training:** DeBERTa-v3-small trained for 1 epoch on all 43,780 training pairs, then
+  1 epoch on a 15,000-pair subset. Val macro-F1 is 0.857.
+* **Test split:** 5,370 pairs from 524 held-out filings (FinQA + TAT-QA, template
+  claims, synthetic perturbations).
 
-* recall on numeric perturbations: 0.76 (magnitude 0.92–0.95, unit/scale 0.97–0.98,
-  period 0.3–0.5)
-* false-positive rate on Entailed claims: 17%, of which 6% are strong findings
-* latency: about 0.3 ms per claim
+### Test set (`eval/results/eval_test.json`; 95% bootstrap CI)
 
-Retrieval (FinQA test, 300 claims): 80% of claims have a gold unit in the top-2, and
-recall of gold units at 2 is 66%.
+| System | Macro-F1 | Contradiction recall | False alarms on true claims |
+| --- | --- | --- | --- |
+| Zero-shot NLI (`cross-encoder/nli-deberta-v3-small`) | 0.429 | | |
+| Cosine BGE-small (thresholds tuned on val) | 0.586 | | |
+| Symbolic engine only | 0.421 | | |
+| Fine-tuned NLI, FP32 | 0.848 [0.838, 0.857] | 0.705 | 7.8% |
+| Fine-tuned NLI, INT8 | 0.829 [0.820, 0.839] | 0.663 | 8.6% |
+| **NLI + symbolic, gated, FP32** | **0.849 [0.840, 0.858]** | **0.862** | 21.4% |
+| NLI + symbolic, gated, INT8 (service default) | 0.840 [0.830, 0.849] | 0.841 | 21.8% |
+| NLI + symbolic, strong-only | 0.757 | | |
+| NLI + symbolic, strict (plan rule) | 0.547 | | |
+| LLM-as-a-judge | not run yet: needs an API key and consent to send data | | |
 
-Out-of-domain results (sampled; these do not transfer well yet):
+With the stronger NLI model, fusion no longer raises macro-F1 much. The
+confidence intervals overlap. What it changes is which errors get caught:
 
-* **RAGTruth, 150 test responses.** Response-level P/R/F1 is 0.43 / 0.94 / 0.59.
-  Character-level span P/R/F1 is 0.08 / 0.73 / 0.14. Coref has no measurable effect:
-  span F1 is 0.140 with rule-based coref and 0.139 without. The guardrail over-flags,
-  because paraphrased, multi-sentence evidence comes out as "Neutral".
-* **HaluEval-QA, 500 items (1,000 pairs).** Hallucination F1 is 0.30 for fused versus
-  0.19 for NLI only. Precision is 0.57, but recall is only 0.20.
+* **Gains (FP32):**
+  * magnitude errors: 0.24 → 0.91
+  * period errors: 0.59 → 0.66
+  * any error flagged: 0.83 → 0.92
+* **Cost:** false alarms on true claims rise from 8% to 21%. This comes from arithmetic
+  the symbolic engine cannot reproduce. That is why the service defaults to review
+  rather than blocking.
 
-The training pairs are short, financial and template-based, so they do not cover
-open-domain paraphrase. Two fixes to try: add real negatives (RAGTruth train split,
-MNLI/ANLI) to training, and tune the Neutral→flag decision on RAGTruth's dev data.
+### Calibration
 
-End-to-end latency on a warm pipeline was measured on an Apple-Silicon CPU with
-4 threads and INT8 NLI, using a 6-claim response
-(`eval/results/latency_*.json`). The total is about 139 ms per response, excluding
-source indexing, which is cached per filing. That is about 23 ms per claim. Per stage:
+* NLI ECE on test after temperature scaling: 0.017.
+* Fitted temperatures: T = 1.40 (FP32) and 1.12 (INT8).
+
+### Repair (`eval/results/repair_test.json`)
+
+The test set has 1,778 perturbed claims, each with a known true version.
+
+| Metric | Value |
+| --- | --- |
+| Flagged as Contradicted by the guardrail | 83.6% |
+| Repair accepted (of flagged) | 37.4% (unit/scale 78%, negation 58%, magnitude 20%, period 8%, entity 0%) |
+| Accepted repairs equal to the true claim | 95.5% |
+| Accepted repairs containing an unsupported number | 0% |
+| True claims wrongly edited (harmful edits) | 1.5% |
+| Mean character similarity, original vs repaired | 0.97 |
+| Added latency per flagged claim | 9 ms mean, 31 ms p95 |
+
+### Latency (`eval/results/latency_nli-onnx-int8_onnx_t4.json`)
+
+* **Setup:** warm pipeline, INT8, 4 threads, 6-claim response.
+* **Mean: 80 ms per response (p95 80 ms).** That is about 13 ms per claim, excluding
+  one-time source indexing.
 
 | Stage | Time |
 | --- | --- |
-| decompose | 7 ms |
-| retrieve | 39 ms |
+| decompose | 5 ms |
+| retrieve | 16 ms |
 | symbolic | 2 ms |
-| NLI | 92 ms |
+| NLI | 57 ms |
 
-The target of under 100 ms is not met yet. The claims are already batched into one NLI
-call. Next steps to try:
+An earlier run on the same laptop under heavy load measured 139 ms mean / 175 ms p95.
+Latency depends strongly on machine load, so measure on the target hardware. The model
+load (cold start) takes 20–150 s.
 
-* cap the evidence at 128 tokens
-* distil the model to deberta-v3-xsmall
-* tune ONNX thread settings
+### Symbolic engine and retrieval
 
-## Known limitations
+* **Symbolic engine alone (test):**
+  * numeric-perturbation recall 0.73
+  * false positives on true claims 16% (4.8% strong)
+  * about 0.3 ms per claim
+* **Retrieval (300 FinQA test claims, top-2):**
 
-* Claims are produced by templates. Some read unnaturally ("The change in X between
-  2019 and 2018 is 48 million").
-* FinQA/TAT-QA gold labels contain noise, for example percentage changes computed in the
-  wrong direction. Some symbolic "false positives" are really label errors.
-* The period check is only as good as the year anchors in linearised tables. TAT-QA
-  multi-row headers lose the year columns, so period swaps there are often missed.
-* FastCoref 2.1.6 does not load under transformers 5 (`all_tied_weights_keys`). The
-  decomposer falls back to a rule-based resolver; `--coref fastcoref` works with
-  `transformers<4.45` in a separate environment.
-* All latency figures are measured on the machine that produced the result files (see
-  the `hardware` field in each result file).
+  | Mode | Any gold unit hit | Gold-unit recall |
+  | --- | --- | --- |
+  | dense (default) | 0.80 | 0.66 |
+  | hybrid | 0.77 | 0.64 |
+  | BM25 | 0.66 | 0.55 |
+
+### Out of domain
+
+These benchmarks are sampled, and the guardrail does not transfer well to them yet.
+
+| Benchmark | Result | Earlier 12k model |
+| --- | --- | --- |
+| **RAGTruth**, 150 test responses | response-level P/R/F1 0.42 / 0.92 / 0.57; character-span P/R/F1 0.07 / 0.68 / 0.13 | response F1 0.59, span F1 0.14 |
+| **HaluEval-QA**, 500 items (1,000 pairs) | hallucination F1 0.36 fused vs 0.28 NLI only (P 0.70, R 0.24) | fused F1 0.30 |
+
+The guardrail over-flags paraphrased, multi-sentence evidence as "unsupported", and it
+misses open-domain hallucinations. Its training data is short, financial and
+template-based. Likely fixes:
+
+* add RAGTruth train/dev and MNLI/ANLI as marked supplemental training data
+* tune the Neutral→flag decision on RAGTruth dev data
+
+## Not done / limitations
+
+* **FinBench-QA-Hallucination** ([arXiv:2603.20252](https://arxiv.org/abs/2603.20252),
+  755 items) is not public yet. The evaluator is ready for a local copy.
+* **LLM-as-a-judge baseline:** the code is written, but it has not been run because it
+  needs an API key and approval to send evidence to an external API.
+* **Training data** is template-based and synthetic. There are no naturally occurring
+  LLM statements, labels were not double-annotated, and only one training seed was run.
+  The 100-example label check in `data/processed/inspect_train_100.md` has not been done.
+* **Entity and period errors** remain weak: entity accuracy 0.82, period 0.66. TAT-QA
+  multi-row headers lose their year columns when tables are linearised.
+* **Coreference:** FastCoref does not load under transformers 5, so the decomposer uses a
+  rule-based resolver.
+* **SEC EDGAR adapter:** tested offline with recorded responses only. Live use needs
+  `SEC_USER_AGENT` set with your contact e-mail. NSE/BSE are not integrated.
+* **Service:** sources are held in memory, not a persistent multi-tenant store. There is
+  no SSO/JWT and no encryption at rest. See [SECURITY.md](SECURITY.md).
+* **Models** are not published. `src/models/fetch.py` expects a Hugging Face repository
+  that does not exist yet.
+* **Repository licence:** none chosen yet.

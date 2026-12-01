@@ -1,17 +1,23 @@
-torch>=2.5
-transformers>=4.45
-datasets>=3.0
-sentence-transformers>=3.0
-spacy>=3.7
-scikit-learn>=1.4
-numpy
+# Runtime + training. Tested with Python 3.13 on macOS 27 (Apple Silicon) and Linux x86_64 (Docker).
+# Exact versions: requirements.lock (pip install -r requirements.lock).
+torch>=2.5,<3
+transformers>=5.0,<6
+sentence-transformers>=3.0,<7
+spacy>=3.8,<3.9
+scikit-learn>=1.4,<2
+numpy>=2.0,<3
 tqdm
 sentencepiece
 protobuf
-accelerate>=0.26
-onnx
-onnxruntime
-optimum[onnxruntime]
-pytest
-# Optional: neural coreference (falls back to a rule-based resolver if missing)
-fastcoref
+onnx>=1.17
+onnxruntime>=1.20
+huggingface_hub>=0.25
+# API service and document ingestion
+fastapi>=0.115
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pypdf>=5.0
+beautifulsoup4>=4.12
+# Optional extras:
+#   anthropic                      LLM-as-a-judge baseline (eval/run_llm_judge.py)
+#   fastcoref + transformers<4.45  neural coreference (separate environment; see README)

@@ -1,0 +1,223 @@
+{
+  "split": "test",
+  "pairs": 1778,
+  "nli": "nli-onnx-int8",
+  "overall": {
+    "n": 1778,
+    "flagged": 0.8363329583802025,
+    "attempted_of_flagged": 0.37390719569603226,
+    "correction_success_of_attempted": 0.9550359712230215,
+    "correct_of_all": 0.29865016872890887,
+    "verified_but_wrong_of_attempted": 0.044964028776978415,
+    "abstained_of_flagged": 0.6260928043039677
+  },
+  "per_type": {
+    "entity": {
+      "n": 352,
+      "flagged": 0.7301136363636364,
+      "attempted_of_flagged": 0.0038910505836575876,
+      "correction_success_of_attempted": 1.0,
+      "correct_of_all": 0.002840909090909091,
+      "verified_but_wrong_of_attempted": 0.0,
+      "abstained_of_flagged": 0.9961089494163424
+    },
+    "magnitude": {
+      "n": 340,
+      "flagged": 0.9058823529411765,
+      "attempted_of_flagged": 0.20454545454545456,
+      "correction_success_of_attempted": 0.6984126984126984,
+      "correct_of_all": 0.12941176470588237,
+      "verified_but_wrong_of_attempted": 0.30158730158730157,
+      "abstained_of_flagged": 0.7954545454545454
+    },
+    "negation": {
+      "n": 338,
+      "flagged": 0.908284023668639,
+      "attempted_of_flagged": 0.5765472312703583,
+      "correction_success_of_attempted": 0.9830508474576272,
+      "correct_of_all": 0.514792899408284,
+      "verified_but_wrong_of_attempted": 0.01694915254237288,
+      "abstained_of_flagged": 0.4234527687296417
+    },
+    "period": {
+      "n": 367,
+      "flagged": 0.6430517711171662,
+      "attempted_of_flagged": 0.07627118644067797,
+      "correction_success_of_attempted": 0.9444444444444444,
+      "correct_of_all": 0.04632152588555858,
+      "verified_but_wrong_of_attempted": 0.05555555555555555,
+      "abstained_of_flagged": 0.923728813559322
+    },
+    "unit_scale": {
+      "n": 381,
+      "flagged": 0.994750656167979,
+      "attempted_of_flagged": 0.783641160949868,
+      "correction_success_of_attempted": 0.9932659932659933,
+      "correct_of_all": 0.7742782152230971,
+      "verified_but_wrong_of_attempted": 0.006734006734006734,
+      "abstained_of_flagged": 0.21635883905013192
+    }
+  },
+  "harmful_edit_rate": 0.014623172103487065,
+  "false_alarms_on_true_claims": 0.1923509561304837,
+  "unsupported_content_rate": 0.0,
+  "similarity_mean": 0.9687121233318142,
+  "repair_latency_per_flagged_claim": {
+    "mean_ms": 9.035821487589581,
+    "p50_ms": 7.478833998902701,
+    "p95_ms": 30.84880360111129,
+    "n": 1487
+  },
+  "examples_wrong": [
+    {
+      "type": "magnitude",
+      "perturbed": "The difference in thousands in impact on net income due to compensation expense for stock options and restricted stock between 2004 and 2005 was 6130.",
+      "repaired": "The difference in thousands in impact on net income due to compensation expense for stock options and restricted stock between 2004 and 2005 was -3,680.",
+      "true": "The difference in thousands in impact on net income due to compensation expense for stock options and restricted stock between 2004 and 2005 was 613."
+    },
+    {
+      "type": "unit_scale",
+      "perturbed": "The percentage change in total operating profit of international and foodservice from the fiscal year 2018 to 2019 is 1.87 bps.",
+      "repaired": "The percentage change in total operating profit of international and foodservice from the fiscal year 2018 to 2019 is -3%.",
+      "true": "The percentage change in total operating profit of international and foodservice from the fiscal year 2018 to 2019 is 1.87%."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The change in total operating expense between 2018 and 2019 was 1014 thousand.",
+      "repaired": "The change in total operating expense between 2018 and 2019 was 1,022 thousand.",
+      "true": "The change in total operating expense between 2018 and 2019 was 926 thousand."
+    },
+    {
+      "type": "unit_scale",
+      "perturbed": "The depreciation expense for 2017 was $10.3 billion.",
+      "repaired": "The depreciation expense for 2017 was $10.2 million.",
+      "true": "The depreciation expense for 2017 was $10.3 million."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The decrease between the goodwill impairment recorded by alcoa during the fourth quarter of 2013 and 2015 is 171.",
+      "repaired": "The decrease between the goodwill impairment recorded by alcoa during the fourth quarter of 2013 and 2015 is 1,719.",
+      "true": "The decrease between the goodwill impairment recorded by alcoa during the fourth quarter of 2013 and 2015 is 1706."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The average state income taxes for fiscal years 2019 and 2018 is 110 thousand.",
+      "repaired": "The average state income taxes for fiscal years 2019 and 2018 is -1,106 thousand.",
+      "true": "The average state income taxes for fiscal years 2019 and 2018 is 1,102 thousand."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The change in the sales of loans between 2017 and 2018 was 72,536 thousand.",
+      "repaired": "The change in the sales of loans between 2017 and 2018 was 72,071 thousand.",
+      "true": "The change in the sales of loans between 2017 and 2018 was 66,955 thousand."
+    },
+    {
+      "type": "negation",
+      "perturbed": "The total increase of cost of sales due to the adoption of the lifo method was 20,664.",
+      "repaired": "The total increase of cost of sales due to the adoption of the lifo method was 11,212.",
+      "true": "The total decrease of cost of sales due to the adoption of the lifo method was 20,664."
+    },
+    {
+      "type": "negation",
+      "perturbed": "The percentage decline of the s&p 500 common stock from 2007 to 2012 was 8.59%.",
+      "repaired": "The percentage increase of the s&p 500 common stock from 2007 to 2012 was 8.59%.",
+      "true": "The percentage growth of the s&p 500 common stock from 2007 to 2012 was 8.59%."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The respective income tax benefits in 2018 and 2019 are 16,920 and 2,928.",
+      "repaired": "The respective income tax benefits in 2018 and 2019 are -1,692 and 2,928.",
+      "true": "The respective income tax benefits in 2018 and 2019 are 1,692 and 2,928."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The net assets in millions acquired net of accounts receivable were 982.",
+      "repaired": "The net assets in millions acquired net of accounts receivable were 1,922.",
+      "true": "The net assets in millions acquired net of accounts receivable were 9822."
+    },
+    {
+      "type": "period",
+      "perturbed": "The total vesting date fair value of restricted stock awards which vested during 2005, 2006 and 2007 in $million was 74.",
+      "repaired": "The total vesting date fair value of restricted stock awards which vested during 2005, 2006 and 2007 in $million was 55.70.",
+      "true": "The total vesting date fair value of restricted stock awards which vested during 2007, 2006 and 2005 in $million was 74."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The change in gross profit between quarter ended march and june was -161 thousand.",
+      "repaired": "The change in gross profit between quarter ended march and june was 112,295 thousand.",
+      "true": "The change in gross profit between quarter ended march and june was -1,614 thousand."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The change in the total cash and cash equivalent in 2019 from 2018 was 521.0 million.",
+      "repaired": "The change in the total cash and cash equivalent in 2019 from 2018 was 292.1 million.",
+      "true": "The change in the total cash and cash equivalent in 2019 from 2018 was 52.1 million."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The percent change in the difference in the fair value of the securities held in decommissioning trust funds and the amounts deposited plus the earnings on the deposits from 2001 to 2002 for entergy gulf states is 8.67.",
+      "repaired": "The percent change in the difference in the fair value of the securities held in decommissioning trust funds and the amounts deposited plus the earnings on the deposits from 2001 to 2002 for entergy gulf states is -17.10.",
+      "true": "The percent change in the difference in the fair value of the securities held in decommissioning trust funds and the amounts deposited plus the earnings on the deposits from 2001 to 2002 for entergy gulf states is 12.21."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The net change in the balance of total liabilities for litigation settlements during 2008 is 1585.",
+      "repaired": "The net change in the balance of total liabilities for litigation settlements during 2008 is 1,736.",
+      "true": "The net change in the balance of total liabilities for litigation settlements during 2008 is 1332."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The change in accrued taxes between 2018 and 2019 was 17,340 thousand.",
+      "repaired": "The change in accrued taxes between 2018 and 2019 was 14,270 thousand.",
+      "true": "The change in accrued taxes between 2018 and 2019 was 1,734 thousand."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The total cash used for the repurchase of shares during the last three months of the year, (in millions) is 11.3.",
+      "repaired": "The total cash used for the repurchase of shares during the last three months of the year, (in millions) is 21.96.",
+      "true": "The total cash used for the repurchase of shares during the last three months of the year, (in millions) is 113.1."
+    },
+    {
+      "type": "negation",
+      "perturbed": "The total weighted exercise cost for all options that were not exercised or lapsed was 536,050.",
+      "repaired": "The total weighted exercise cost for all options that were not exercised or lapsed was -355,000.",
+      "true": "The total weighted exercise cost for all options that were exercised or lapsed was 536,050."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The total transfers from proved undeveloped to proved developed reserves in mmboe in the eagle ford and in the bakken were 73.",
+      "repaired": "The total transfers from proved undeveloped to proved developed reserves in mmboe in the eagle ford and in the bakken were 47.",
+      "true": "The total transfers from proved undeveloped to proved developed reserves in mmboe in the eagle ford and in the bakken were 61."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The increase/ (decrease) primary service units of net additions (losses) from 2018 to 2019 is 29,568.",
+      "repaired": "The increase/ (decrease) primary service units of net additions (losses) from 2018 to 2019 is -35,818.",
+      "true": "The increase/ (decrease) primary service units of net additions (losses) from 2018 to 2019 is 32,972."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The percentage change on pro forma basis of the diluted earnings per share from continuing operations between 2016 and 2017 was 12%.",
+      "repaired": "The percentage change on pro forma basis of the diluted earnings per share from continuing operations between 2016 and 2017 was 14.9%.",
+      "true": "The percentage change on pro forma basis of the diluted earnings per share from continuing operations between 2016 and 2017 was 15%."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The percentage decrease in cash equivalent and marketable securities from 2016-2017 is 281.30.",
+      "repaired": "The percentage decrease in cash equivalent and marketable securities from 2016-2017 is 309.60.",
+      "true": "The percentage decrease in cash equivalent and marketable securities from 2016-2017 is 28.13."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The total fair value building that cytyc had finished constructing in 2008 including the fair market value of the land was 12,784.",
+      "repaired": "The total fair value building that cytyc had finished constructing in 2008 including the fair market value of the land was 7,700.",
+      "true": "The total fair value building that cytyc had finished constructing in 2008 including the fair market value of the land was 15,100."
+    },
+    {
+      "type": "magnitude",
+      "perturbed": "The percent of total gross profit in fiscal 2008 was contributed by consumer foods is 6.6%.",
+      "repaired": "The percent of total gross profit in fiscal 2008 was contributed by consumer foods is -6%.",
+      "true": "The percent of total gross profit in fiscal 2008 was contributed by consumer foods is 66%."
+    }
+  ]
+}
