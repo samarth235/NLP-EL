@@ -1,0 +1,34 @@
+ECL annual report 2017, page 69 (FinQA)
+
+goodwill and other intangible assets goodwill goodwill represents the excess of the purchase price over the fair value of identifiable net assets acquired in a business combination .
+the company 2019s reporting units are its operating segments .
+during the second quarter of 2017 , the company completed its scheduled annual assessment for goodwill impairment across its eleven reporting units through a quantitative analysis , utilizing a discounted cash flow approach , which incorporates assumptions regarding future growth rates , terminal values , and discount rates .
+the two-step quantitative process involved comparing the estimated fair value of each reporting unit to the reporting unit 2019s carrying value , including goodwill .
+if the fair value of a reporting unit exceeds its carrying value , goodwill of the reporting unit is considered not to be impaired , and the second step of the impairment test is unnecessary .
+if the carrying amount of the reporting unit exceeds its fair value , the second step of the goodwill impairment test would be performed to measure the amount of impairment loss to be recorded , if any .
+the company 2019s goodwill impairment assessment for 2017 indicated the estimated fair value of each of its reporting units exceeded its carrying amount by a significant margin .
+if circumstances change significantly , the company would also test a reporting unit 2019s goodwill for impairment during interim periods between its annual tests .
+there has been no impairment of goodwill in any of the years presented .
+in the fourth quarter of 2017 , the company sold the equipment care business , which was a reporting unit , and the goodwill associated with equipment care was disposed of upon sale .
+no other events occurred during the second half of 2017 that indicated a need to update the company 2019s conclusions reached during the second quarter of 2017 .
+the changes in the carrying amount of goodwill for each of the company 2019s reportable segments are as follows : global global global ( millions ) industrial institutional energy other total .
+december 31 2015: global industrial = $ 2560.8; global institutional = $ 662.7; global energy = $ 3151.5; other = $ 115.8; total = $ 6490.8.
+segment change ( a ): global industrial = 62.7; global institutional = -62.7 ( 62.7 ); global energy = -; other = -; total = -.
+december 31 2015 revised: global industrial = $ 2623.5; global institutional = $ 600.0; global energy = $ 3151.5; other = $ 115.8; total = $ 6490.8.
+current year business combinations ( b ): global industrial = -; global institutional = 3.1; global energy = 0.6; other = -; total = 3.7.
+prior year business combinations ( c ): global industrial = 3.5; global institutional = -; global energy = 0.1; other = -; total = 3.6.
+reclassifications ( d ): global industrial = 3.5; global institutional = -0.6 ( 0.6 ); global energy = -2.9 ( 2.9 ); other = -; total = -.
+effect of foreign currency translation: global industrial = -45.5 ( 45.5 ); global institutional = -11.8 ( 11.8 ); global energy = -55.7 ( 55.7 ); other = -2.1 ( 2.1 ); total = -115.1 ( 115.1 ).
+december 31 2016: global industrial = $ 2585.0; global institutional = $ 590.7; global energy = $ 3093.6; other = $ 113.7; total = $ 6383.0.
+current year business combinations ( b ): global industrial = 123.4; global institutional = 403.7; global energy = 8.1; other = 63.9; total = 599.1.
+prior year business combinations ( c ): global industrial = -0.2 ( 0.2 ); global institutional = -; global energy = 0.3; other = -; total = 0.1.
+dispositions: global industrial = -; global institutional = -; global energy = -; other = -42.6 ( 42.6 ); total = -42.6 ( 42.6 ).
+effect of foreign currency translation: global industrial = 88.8; global institutional = 32.6; global energy = 101.7; other = 4.4; total = 227.5.
+december 31 2017: global industrial = $ 2797.0; global institutional = $ 1027.0; global energy = $ 3203.7; other = $ 139.4; total = $ 7167.1.
+( a ) relates to establishment of the life sciences reporting unit in the first quarter of 2017 , and goodwill being allocated to life sciences based on a fair value allocation of goodwill .
+the life sciences reporting unit is included in the industrial reportable segment and is comprised of operations previously recorded in the food & beverage and healthcare reporting units , which are aggregated and reported in the global industrial and global institutional reportable segments , respectively .
+see note 17 for further information .
+( b ) for 2017 , the company expects $ 79.2 million of the goodwill related to businesses acquired to be tax deductible .
+for 2016 , $ 3.0 million of the goodwill related to businesses acquired is expected to be tax deductible .
+( c ) represents purchase price allocation adjustments for acquisitions deemed preliminary as of the end of the prior year .
+( d ) represents immaterial reclassifications of beginning balances to conform to the current or prior year presentation due to customer reclassifications across reporting segments completed in the first quarter of the respective year. .

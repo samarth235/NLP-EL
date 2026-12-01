@@ -75,6 +75,10 @@ UNMATCHED_POLICY = "inconsistent"
 # Fusion: unanchored symbolic findings override NLI only when NLI's P(Entailed) < tau.
 # Tuned on val with `python -m eval.tune_fusion` (1.0 = always override).
 FUSION_TAU = 0.9
+# What a weak (unanchored) symbolic override produces when it fires:
+#   "contradicted"          -> flag the claim as contradicted
+#   "uncertain_if_entailed" -> if NLI says Entailed, route to human review instead
+WEAK_OVERRIDE_POLICY = "uncertain_if_entailed"
 
 
 def set_seed(seed: int = SEED) -> None:

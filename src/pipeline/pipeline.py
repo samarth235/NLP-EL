@@ -111,7 +111,8 @@ class Guardrail:
                  coref: str = "rule", use_symbolic: bool = True, use_nli: bool = True,
                  fusion: str = "gated", top_k: int = config.TOP_K, threads: int | None = None,
                  retrieval: str = config.RETRIEVAL_MODE, min_evidence_score: float = config.MIN_EVIDENCE_SCORE,
-                 abstain_below: float = config.ABSTAIN_BELOW):
+                 abstain_below: float = config.ABSTAIN_BELOW,
+                 weak_override: str = config.WEAK_OVERRIDE_POLICY):
         if use_nli and nli_path is None:
             nli_path, nli_backend = default_nli()
         self.decomposer = Decomposer(coref=coref)
@@ -123,6 +124,7 @@ class Guardrail:
         self.fusion = fusion
         self.min_evidence_score = min_evidence_score
         self.abstain_below = abstain_below
+        self.weak_override = weak_override
         self.nli_path, self.nli_backend = nli_path, (nli_backend or "torch") if use_nli else None
         self._repairer = None
 
@@ -131,7 +133,7 @@ class Guardrail:
                 "temperature": getattr(self.nli, "temperature", None), "fusion": self.fusion,
                 "fusion_tau": config.FUSION_TAU, "retrieval": self.retriever.mode, "top_k": self.retriever.top_k,
                 "embed_model": config.EMBED_MODEL, "min_evidence_score": self.min_evidence_score,
-                "abstain_below": self.abstain_below, "coref": self.decomposer.coref}
+                "abstain_below": self.abstain_below, "weak_override": self.weak_override, "coref": self.decomposer.coref}
 
     # -- claim-level verification (also used for dataset evaluation) -------------
     def verify_pairs(self, claims: list[str], evidences: list[str], lat: dict | None = None,
@@ -156,6 +158,11 @@ class Guardrail:
             status = STATUS[final]
             if rule == "nli" and conf is not None and conf < self.abstain_below:
                 status = "uncertain"
+            if (rule == "symbolic_weak_override" and n == "Entailed"
+                    and self.weak_override == "uncertain_if_entailed"):
+                # the engine could not reproduce a number but the model reads the claim as
+                # true: usually arithmetic the engine cannot follow, so ask a human
+                status, rule = "uncertain", "symbolic_weak_review"
             out.append({
                 "symbolic_verdict": s.verdict if s else "disabled",
                 "symbolic_reasons": s.reasons if s else [],

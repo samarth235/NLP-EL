@@ -1,0 +1,296 @@
+[
+ {
+  "name": "ALXN_2016_page_153",
+  "title": "ALXN annual report 2016, page 153 (FinQA)",
+  "answer": "The borrowing under the term loan facility as a percentage of the total contractual maturities of long-term debt obligations due subsequent to december 31, 2016 is 114%. The portion of total outstanding term loan is due in the next 12 months as of december 31, 2016 is 5.7 bps. The total contractual maturities of long-term debt obligations due subsequent to december 31, 2018 are 3081. The total vesting date fair value of restricted stock awards which vested during 2007, 2006 and 2005 in $million was 74. The percentage change in total facility lease obligations from 2015 to 2016 is 2.3%.",
+  "claims": [
+   {
+    "claim": "The borrowing under the term loan facility as a percentage of the total contractual maturities of long-term debt obligations due subsequent to december 31, 2016 is 114%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The portion of total outstanding term loan is due in the next 12 months as of december 31, 2016 is 5.7 bps.",
+    "gold": "Contradicted",
+    "expected_status": "contradicted",
+    "alteration": "unit_scale",
+    "kind": "pct_to_bps"
+   },
+   {
+    "claim": "The total contractual maturities of long-term debt obligations due subsequent to december 31, 2018 are 3081.",
+    "gold": "Contradicted",
+    "expected_status": "contradicted",
+    "alteration": "period",
+    "kind": "year_in_evidence"
+   },
+   {
+    "claim": "The total vesting date fair value of restricted stock awards which vested during 2007, 2006 and 2005 in $million was 74.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   },
+   {
+    "claim": "The percentage change in total facility lease obligations from 2015 to 2016 is 2.3%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   }
+  ]
+ },
+ {
+  "name": "ECL_2017_page_69",
+  "title": "ECL annual report 2017, page 69 (FinQA)",
+  "answer": "The percentage change in the total carrying amount of goodwill from 2016 to 2017 is 12.3%. The percent change in total acquisition integration and other expenses from 2006 to 2007 is 313%. The percentage change in the total carrying amount of goodwill from 2015 to 2017 is 10.4%.",
+  "claims": [
+   {
+    "claim": "The percentage change in the total carrying amount of goodwill from 2016 to 2017 is 12.3%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The percent change in total acquisition integration and other expenses from 2006 to 2007 is 313%.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   },
+   {
+    "claim": "The percentage change in the total carrying amount of goodwill from 2015 to 2017 is 10.4%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   }
+  ]
+ },
+ {
+  "name": "PM_2017_page_32",
+  "title": "PM annual report 2017, page 32 (FinQA)",
+  "answer": "The change in basis points of the rate of postretirement plans from 2016 to 2017 is -99.89. The percentage change in the pre-tax pension and postretirement expense from 2017 to 2018 is -17.6%. The total cost in millions of capital lease obligation, principal only is 2061.",
+  "claims": [
+   {
+    "claim": "The change in basis points of the rate of postretirement plans from 2016 to 2017 is -99.89.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The percentage change in the pre-tax pension and postretirement expense from 2017 to 2018 is -17.6%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The total cost in millions of capital lease obligation, principal only is 2061.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   }
+  ]
+ },
+ {
+  "name": "AMT_2010_page_99",
+  "title": "AMT annual report 2010, page 99 (FinQA)",
+  "answer": "The percentage of outstanding amounts under the company 2019s long-term financing arrangements is current in 2010 is 1.34%. The percentage change in cash flows provided by (used in) operating activities including discontinued operations between 2009 and 2010 was -8%.",
+  "claims": [
+   {
+    "claim": "The percentage of outstanding amounts under the company 2019s long-term financing arrangements is current in 2010 is 1.34%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The percentage change in cash flows provided by (used in) operating activities including discontinued operations between 2009 and 2010 was -8%.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   }
+  ]
+ },
+ {
+  "name": "MRO_2004_page_125",
+  "title": "MRO annual report 2004, page 125 (FinQA)",
+  "answer": "The 2004 rate of decrease in development costs was 11.3%. The average ending balance in the discounted ending cash flow balance was 5970. The percentage change in deferred tax assets and regulatory assets from 2013 to 2014 was 1.7%.",
+  "claims": [
+   {
+    "claim": "The 2004 rate of decrease in development costs was 11.3%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The average ending balance in the discounted ending cash flow balance was 5970.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The percentage change in deferred tax assets and regulatory assets from 2013 to 2014 was 1.7%.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   }
+  ]
+ },
+ {
+  "name": "BLL_2010_page_37",
+  "title": "BLL annual report 2010, page 37 (FinQA)",
+  "answer": "The percentage decrease in cash flows from operations from 2009 to 2010 was 8.0%. The change in the net impairment from 2011 to 2012 was 13.4%. The percentage change in cash flows provided by (used in) operating activities including discontinued operations between 2009 and 2010 was -8 bps. The percentage change in cash flows provided by (used in) operating activities including discontinued operations between 2008 and 2009 was -11%.",
+  "claims": [
+   {
+    "claim": "The percentage decrease in cash flows from operations from 2009 to 2010 was 8.0%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The change in the net impairment from 2011 to 2012 was 13.4%.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   },
+   {
+    "claim": "The percentage change in cash flows provided by (used in) operating activities including discontinued operations between 2009 and 2010 was -8 bps.",
+    "gold": "Contradicted",
+    "expected_status": "contradicted",
+    "alteration": "unit_scale",
+    "kind": "pct_to_bps"
+   },
+   {
+    "claim": "The percentage change in cash flows provided by (used in) operating activities including discontinued operations between 2008 and 2009 was -11%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   }
+  ]
+ },
+ {
+  "name": "DVN_2015_page_79",
+  "title": "DVN annual report 2015, page 79 (FinQA)",
+  "answer": "The percent of the change in the volatility factor was -5%. The total acres expiring in millions for other africa was 2983. The range of the 2014 grant-date fair value is 3.06.",
+  "claims": [
+   {
+    "claim": "The percent of the change in the volatility factor was -5%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The total acres expiring in millions for other africa was 2983.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   },
+   {
+    "claim": "The range of the 2014 grant-date fair value is 3.06.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   }
+  ]
+ },
+ {
+  "name": "STT_2014_page_54",
+  "title": "STT annual report 2014, page 54 (FinQA)",
+  "answer": "The percentage of outstanding amounts under the company 2019s long-term financing arrangements is current in 2010 is 1.34%. The roi of an investment in state street corporation from 20011 to 2012 is -11.4%.",
+  "claims": [
+   {
+    "claim": "The percentage of outstanding amounts under the company 2019s long-term financing arrangements is current in 2010 is 1.34%.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   },
+   {
+    "claim": "The roi of an investment in state street corporation from 20011 to 2012 is -11.4%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   }
+  ]
+ },
+ {
+  "name": "CDW_2017_page_38",
+  "title": "CDW annual report 2017, page 38 (FinQA)",
+  "answer": "The 2017 gross margin percent was 16.1%. The 2016 gross margin percent was 18%. The change in basis points of the rate of postretirement plans from 2016 to 2017 is -99.89.",
+  "claims": [
+   {
+    "claim": "The 2017 gross margin percent was 16.1%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The 2016 gross margin percent was 18%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The change in basis points of the rate of postretirement plans from 2016 to 2017 is -99.89.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   }
+  ]
+ },
+ {
+  "name": "MSI_2014_page_76",
+  "title": "MSI annual report 2014, page 76 (FinQA)",
+  "answer": "The percent change in expected volatility between 2013 and 2012 is -7.92%. The percentage change in the weighted-average estimated fair value of employee stock options granted during from 2013 to 2014 was 12.16%. The percent change in number of shares purchased by employees between 2013 and 2014 is -6.7%. The total contractual maturities of long-term debt obligations due subsequent to december 31, 2016 are 3081.",
+  "claims": [
+   {
+    "claim": "The percent change in expected volatility between 2013 and 2012 is -7.92%.",
+    "gold": "Contradicted",
+    "expected_status": "contradicted",
+    "alteration": "period",
+    "kind": "swap_years_order"
+   },
+   {
+    "claim": "The percentage change in the weighted-average estimated fair value of employee stock options granted during from 2013 to 2014 was 12.16%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The percent change in number of shares purchased by employees between 2013 and 2014 is -6.7%.",
+    "gold": "Entailed",
+    "expected_status": "supported",
+    "alteration": "none",
+    "kind": "none"
+   },
+   {
+    "claim": "The total contractual maturities of long-term debt obligations due subsequent to december 31, 2016 are 3081.",
+    "gold": "Neutral",
+    "expected_status": "unsupported",
+    "alteration": "neutral",
+    "kind": "other filing"
+   }
+  ]
+ }
+]

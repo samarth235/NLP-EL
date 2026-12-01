@@ -6,146 +6,195 @@
 <title>Claim verification review</title>
 <style>
   :root {
-    --paper: #fbfaf7; --ink: #1d1d1b; --muted: #6b6a66; --line: #dedbd3; --panel: #ffffff;
-    --ok: #1f7a4d; --ok-bg: #e4f3ea; --bad: #b3261e; --bad-bg: #fbe5e3;
-    --warn: #8a5a00; --warn-bg: #fdf1d6; --info: #3b5b8c; --info-bg: #e7eef8;
-    --focus: #3b5b8c;
+    --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1c1a; --muted: #6b6a65; --line: #e3e0d8; --soft: #f1efe9;
+    --ok: #1f7a4d; --ok-bg: #e3f2e9; --bad: #b3261e; --bad-bg: #fbe4e1;
+    --warn: #8a5a00; --warn-bg: #fcf0d4; --info: #3b5b8c; --info-bg: #e6edf8; --accent: #2f4f7f;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --paper: #161615; --ink: #ecebe6; --muted: #a3a19a; --line: #3a3935; --panel: #1f1f1d;
-      --ok: #6fd3a0; --ok-bg: #173126; --bad: #ff8a80; --bad-bg: #3a1a18; --warn: #f0c060; --warn-bg: #362a10;
-      --info: #9cb8e6; --info-bg: #1b2638; --focus: #9cb8e6; }
+    :root { --bg: #141413; --panel: #1d1d1b; --ink: #ecebe6; --muted: #a09e97; --line: #34332f; --soft: #262623;
+      --ok: #6fd3a0; --ok-bg: #16301f; --bad: #ff8a80; --bad-bg: #3a1917; --warn: #f0c060; --warn-bg: #352910;
+      --info: #9cb8e6; --info-bg: #1a2537; --accent: #9cb8e6; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--paper); color: var(--ink); }
-  header { padding: 18px 28px; border-bottom: 1px solid var(--line); display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
-  header h1 { font-size: 18px; margin: 0; }
-  header p { margin: 0; color: var(--muted); font-size: 13px; }
-  main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.3fr); gap: 20px; padding: 20px 28px; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
-  h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
-  label { display: block; font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
-  textarea, input, select { width: 100%; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
-  textarea { min-height: 120px; resize: vertical; }
-  textarea#source { min-height: 180px; }
-  .row { display: flex; gap: 8px; align-items: end; }
-  .row > * { flex: 1; }
-  button { font: inherit; font-weight: 600; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
-  button.secondary { background: transparent; color: var(--ink); }
-  button:disabled { opacity: .5; cursor: progress; }
-  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-  .actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
-  .hint { color: var(--muted); font-size: 12px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
-  .chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 8px; }
-  #error { color: var(--bad); white-space: pre-wrap; }
-  #annotated { white-space: pre-wrap; line-height: 1.9; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
-  mark { color: inherit; border-radius: 3px; padding: 1px 0; cursor: pointer; border-bottom: 2px solid; }
-  mark.supported { background: var(--ok-bg); border-color: var(--ok); }
-  mark.contradicted { background: var(--bad-bg); border-color: var(--bad); }
-  mark.unsupported, mark.no_evidence { background: var(--warn-bg); border-color: var(--warn); }
-  mark.uncertain { background: var(--info-bg); border-color: var(--info); }
-  mark.active { outline: 2px solid var(--focus); }
-  .legend span { margin-right: 10px; font-size: 12px; }
-  .claim { border-top: 1px solid var(--line); padding: 10px 0; }
-  .claim h3 { font-size: 14px; margin: 0 0 4px; }
-  .tag { font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border-radius: 4px; margin-right: 6px; }
-  .tag.supported { background: var(--ok-bg); color: var(--ok); }
-  .tag.contradicted { background: var(--bad-bg); color: var(--bad); }
-  .tag.unsupported, .tag.no_evidence { background: var(--warn-bg); color: var(--warn); }
-  .tag.uncertain { background: var(--info-bg); color: var(--info); }
-  .ev { font-size: 13px; border-left: 3px solid var(--line); padding: 2px 8px; margin: 6px 0; }
-  .ev small { color: var(--muted); display: block; }
-  ul.reasons { margin: 4px 0; padding-left: 18px; font-size: 13px; }
-  del { background: var(--bad-bg); color: var(--bad); }
-  ins { background: var(--ok-bg); color: var(--ok); text-decoration: none; }
-  .repair { border: 1px solid var(--line); border-radius: 6px; padding: 8px; margin: 8px 0; }
-  #final { white-space: pre-wrap; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
+  header { max-width: 1280px; margin: 0 auto; padding: 22px 24px 6px; }
+  header h1 { font-size: 20px; margin: 0; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+  main { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(320px, 5fr) 7fr; gap: 20px; padding: 16px 24px 40px; align-items: start; }
+  @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  .sticky { position: sticky; top: 16px; }
+  @media (max-width: 920px) { .sticky { position: static; } }
+  .step { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
+  .step + * { margin-top: 0; }
+  .block + .block { margin-top: 20px; }
+  textarea, input, select { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+  textarea { resize: vertical; min-height: 110px; }
+  #source { min-height: 170px; }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); width: 100%; padding: 12px; margin-top: 18px; }
+  button.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 12px; text-transform: none; letter-spacing: 0; }
+  button:disabled { opacity: .55; cursor: progress; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .tabs { display: flex; gap: 4px; background: var(--soft); border-radius: 8px; padding: 3px; margin-bottom: 10px; }
+  .tabs button { flex: 1; border: 0; background: none; padding: 6px; font-size: 13px; color: var(--muted); }
+  .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .row { display: flex; gap: 8px; }
+  .row select { width: 96px; flex: none; }
+  .drop { border: 1px dashed var(--line); border-radius: 8px; padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: var(--soft); border-radius: 999px; padding: 3px 4px 3px 10px; }
+  .chip button { border: 0; background: none; padding: 0 6px; font-size: 14px; color: var(--muted); }
+  .muted { color: var(--muted); font-size: 13px; }
+  #error { color: var(--bad); font-size: 13px; margin: 10px 0 0; white-space: pre-wrap; }
+  #error:empty { display: none; }
+  #auth { margin-top: 14px; }
+  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+  .stat { border-radius: 8px; padding: 10px 12px; background: var(--soft); }
+  .stat b { display: block; font-size: 22px; line-height: 1.1; }
+  .stat span { font-size: 12px; }
+  .stat.supported b { color: var(--ok); } .stat.contradicted b { color: var(--bad); }
+  .stat.unsupported b { color: var(--warn); } .stat.uncertain b { color: var(--info); }
+  #annotated { white-space: pre-wrap; line-height: 2; padding: 14px; border-radius: 8px; background: var(--soft); margin-bottom: 18px; }
+  mark { color: inherit; border-radius: 3px; padding: 1px 2px; cursor: pointer; border-bottom: 2px solid; }
+  .supported { --c: var(--ok); --cb: var(--ok-bg); }
+  .contradicted { --c: var(--bad); --cb: var(--bad-bg); }
+  .unsupported, .no_evidence { --c: var(--warn); --cb: var(--warn-bg); }
+  .uncertain { --c: var(--info); --cb: var(--info-bg); }
+  mark { background: var(--cb); border-color: var(--c); }
+  mark.active { outline: 2px solid var(--c); }
+  .claim { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+  .claim.active { box-shadow: 0 0 0 2px var(--c); }
+  .claim-head { display: flex; gap: 10px; align-items: baseline; }
+  .tag { flex: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: 4px; background: var(--cb); color: var(--c); }
+  .claim-text { font-weight: 600; }
+  .why { margin: 6px 0 0; font-size: 13px; }
+  .quote { font-size: 13px; border-left: 3px solid var(--line); padding: 2px 10px; margin: 8px 0 0; color: var(--muted); }
+  .quote small { display: block; font-size: 11px; }
+  .fix { margin-top: 10px; padding: 10px; border-radius: 8px; background: var(--soft); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .fix .diff { flex: 1; min-width: 200px; }
+  .fix label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-weight: 600; }
+  .fix input { width: auto; }
+  del { background: var(--bad-bg); color: var(--bad); border-radius: 3px; padding: 0 2px; }
+  ins { background: var(--ok-bg); color: var(--ok); text-decoration: none; border-radius: 3px; padding: 0 2px; }
+  details { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  details summary { cursor: pointer; width: fit-content; }
+  details ul { margin: 6px 0 0; padding-left: 18px; }
+  #output { margin-top: 18px; }
+  #final { white-space: pre-wrap; padding: 14px; border-radius: 8px; background: var(--soft); }
+  .out-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .meta { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: right; }
 </style>
 </head>
 <body>
 <header>
   <h1>Claim verification review</h1>
-  <p>Checks each claim in an LLM answer against the source documents. Decision support only: not an audit opinion.</p>
+  <p>Checks every claim in an AI answer against your source documents. Decision support, not an audit opinion.</p>
 </header>
 <main>
-  <section aria-labelledby="in-h">
-    <h2 id="in-h">Input</h2>
-    <label for="apikey">API key <span class="hint">(kept in this tab only)</span></label>
-    <input id="apikey" type="password" autocomplete="off" placeholder="X-API-Key (leave empty in anonymous dev mode)">
-
-    <label for="source">Source document (paste text)</label>
-    <textarea id="source" placeholder="Paste filing text here, or upload / fetch below."></textarea>
-    <div class="row">
-      <div><label for="file">…or upload .txt / .pdf / .html</label><input id="file" type="file" accept=".txt,.pdf,.html,.htm,text/plain,application/pdf,text/html"></div>
+  <section class="card sticky" aria-label="Input">
+    <div class="block">
+      <p class="step">1 · Source document <button class="link" id="example" type="button">Load example</button></p>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="paste" type="button">Paste text</button>
+        <button role="tab" aria-selected="false" data-tab="upload" type="button">Upload file</button>
+        <button role="tab" aria-selected="false" data-tab="edgar" type="button">SEC EDGAR</button>
+      </div>
+      <div data-panel="paste"><textarea id="source" aria-label="Source text" placeholder="Paste filing or report text here."></textarea></div>
+      <div data-panel="upload" hidden>
+        <label class="drop" for="file">Choose a .txt, .pdf or .html file
+          <input id="file" type="file" accept=".txt,.pdf,.html,.htm,text/plain,application/pdf,text/html" style="margin-top:10px">
+        </label>
+      </div>
+      <div data-panel="edgar" hidden>
+        <div class="row">
+          <input id="ticker" aria-label="Ticker" placeholder="Ticker, e.g. AAPL">
+          <select id="form" aria-label="Form"><option>10-K</option><option>10-Q</option></select>
+          <button id="fetch" type="button">Fetch</button>
+        </div>
+        <p class="muted">Pulls the latest filing of that type.</p>
+      </div>
+      <div class="chips" id="sources" aria-live="polite"></div>
     </div>
-    <div class="row">
-      <div><label for="ticker">…or fetch from SEC EDGAR</label><input id="ticker" placeholder="Ticker, e.g. AAPL"></div>
-      <div><label for="form" class="sr-only">Form</label><select id="form"><option>10-K</option><option>10-Q</option></select></div>
-      <div style="flex:0"><button class="secondary" id="fetch" type="button">Fetch</button></div>
-    </div>
-    <div class="chips" id="sources" aria-live="polite"></div>
 
-    <label for="response">LLM response to check</label>
-    <textarea id="response" placeholder="e.g. Revenue rose 12% to $4.2 billion in fiscal 2023, while operating margin fell to 18%."></textarea>
-    <div class="actions">
-      <button id="verify" type="button">Verify</button>
-      <button id="repair" class="secondary" type="button">Verify + propose repairs</button>
+    <div class="block">
+      <p class="step">2 · AI answer to check</p>
+      <textarea id="response" aria-label="Answer to check" placeholder="e.g. Revenue rose 12% to $4.2 billion in fiscal 2023, while operating margin fell to 18%."></textarea>
+    </div>
+
+    <button class="primary" id="check" type="button">Check claims</button>
+    <div id="auth" hidden>
+      <input id="apikey" type="password" autocomplete="off" placeholder="API key" aria-label="API key">
+      <p class="muted">This server requires an API key. It is kept in this tab only.</p>
     </div>
     <p id="error" role="alert"></p>
   </section>
 
-  <section aria-labelledby="out-h">
-    <h2 id="out-h">Result</h2>
-    <div class="legend" aria-hidden="true">
-      <span><mark class="supported">supported</mark></span><span><mark class="contradicted">contradicted</mark></span>
-      <span><mark class="unsupported">unsupported / no evidence</mark></span><span><mark class="uncertain">uncertain</mark></span>
-    </div>
-    <p class="hint" id="summary">Run a check to see claim-level results.</p>
-    <div id="annotated" hidden></div>
-    <div id="claims"></div>
-    <div id="repairs" hidden>
-      <h2>Proposed repairs</h2>
-      <p class="hint">Each edit was re-verified against the same evidence. Nothing changes until you approve it.</p>
-      <div id="repairList"></div>
-      <div class="actions"><button id="apply" type="button">Apply approved edits</button></div>
-      <label>Final text</label>
-      <div id="final" class="ev"></div>
+  <section class="card" aria-label="Results" aria-live="polite">
+    <div id="empty" class="empty">Add a source and an answer, then press <b>Check claims</b>.<br>Each claim is highlighted and explained here.</div>
+    <div id="results" hidden>
+      <div class="stats" id="stats"></div>
+      <div id="annotated"></div>
+      <div id="claims"></div>
+      <div id="output" hidden>
+        <p class="step">Corrected answer</p>
+        <div id="final"></div>
+        <div class="out-actions">
+          <button id="save" type="button">Save decisions</button>
+          <button id="copy" type="button">Copy text</button>
+        </div>
+      </div>
+      <p class="meta" id="meta"></p>
     </div>
   </section>
 </main>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const stored = [];          // {source_id, title}
-  let lastRepairId = null;
-  $("apikey").value = sessionStorage.getItem("gk") || "";
-  $("apikey").addEventListener("change", () => sessionStorage.setItem("gk", $("apikey").value));
+  const STATUS = { supported: "Supported", contradicted: "Contradicted", unsupported: "Unsupported", no_evidence: "No evidence", uncertain: "Uncertain" };
+  const stored = [];   // uploaded / fetched sources: {source_id, title}
+  let state = null;    // last repair response
 
-  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  $("apikey").value = sessionStorage.getItem("gk") || "";
+  if ($("apikey").value) $("auth").hidden = false;
+  $("apikey").addEventListener("change", () => sessionStorage.setItem("gk", $("apikey").value.trim()));
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   function headers(json = true) {
     const h = {}; const k = $("apikey").value.trim(); if (k) h["X-API-Key"] = k; if (json) h["Content-Type"] = "application/json"; return h;
   }
+  const WRONG_HOST = "This page must be opened from the guardrail server (http://localhost:8000), not from VS Code Live Server or as a local file. Start the server and open that address.";
   async function call(path, opts) {
-    const r = await fetch(path, opts);
+    if (location.protocol === "file:") throw new Error(WRONG_HOST);
+    const r = await fetch(path, opts).catch(() => { throw new Error("Cannot reach the guardrail server. Is it running?"); });
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`${r.status}: ${typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail || body)}`);
+    if ([404, 405, 501].includes(r.status) && typeof body.detail !== "string") throw new Error(WRONG_HOST);
+    if (r.status === 401 || r.status === 403) { $("auth").hidden = false; $("apikey").focus(); throw new Error("Enter a valid API key and try again."); }
+    if (!r.ok) throw new Error(typeof body.detail === "string" ? body.detail : `Request failed (${r.status}).`);
     return body;
   }
-  function busy(on) { for (const b of document.querySelectorAll("button")) b.disabled = on; }
-  function showError(e) { $("error").textContent = e ? String(e.message || e) : ""; }
+  function busy(on, label) {
+    document.querySelectorAll("button").forEach(b => b.disabled = on);
+    $("check").textContent = on && label ? label : "Check claims";
+  }
+  const showError = (e) => { $("error").textContent = e ? String(e.message || e) : ""; };
+
+  // Source tabs
+  document.querySelectorAll("[role=tab]").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === t));
+    document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
+  }));
   function renderSources() {
     const box = $("sources"); box.replaceChildren();
     stored.forEach((s, i) => {
       const c = el("span", "chip", s.title || s.source_id);
-      const x = el("button", "secondary", "×"); x.style.padding = "0 6px"; x.style.marginLeft = "6px";
-      x.setAttribute("aria-label", "remove source " + (s.title || s.source_id));
+      const x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label", "Remove " + (s.title || s.source_id));
       x.onclick = () => { stored.splice(i, 1); renderSources(); };
       c.append(x); box.append(c);
     });
   }
+  const sourceName = (id) => id.startsWith("inline_") ? "Pasted text" : (stored.find(s => s.source_id === id)?.title || id);
 
   $("file").addEventListener("change", async () => {
     const f = $("file").files[0]; if (!f) return;
@@ -161,97 +210,130 @@
     showError(); busy(true);
     try {
       const info = await call("/v1/sources/edgar", { method: "POST", headers: headers(), body: JSON.stringify({ ticker: t, form: $("form").value }) });
-      stored.push({ source_id: info.source_id, title: info.title }); renderSources();
+      stored.push({ source_id: info.source_id, title: info.title || `${t.toUpperCase()} ${$("form").value}` }); renderSources();
     } catch (e) { showError(e); } finally { busy(false); }
   });
+  $("example").onclick = () => {
+    $("source").value = "Total revenue for fiscal 2023 was $4.2 billion, an increase of 12% compared with $3.75 billion in fiscal 2022. Operating margin declined to 18% from 21% in the prior year. Net income was $512 million in fiscal 2023.";
+    $("response").value = "Revenue rose 12% to $4.2 billion in fiscal 2023. Operating margin improved to 21%. Net income was $5.12 billion in fiscal 2023. The company plans to open 40 new stores next year.";
+    document.querySelector('[data-tab="paste"]').click();
+  };
 
-  function payload() {
-    const src = $("source").value.trim();
-    return { response: $("response").value, sources: src ? [{ text: src }] : [], source_ids: stored.map(s => s.source_id) };
+  // Results
+  function explain(c) {
+    if (c.status === "supported") return "The source backs this claim.";
+    if (c.status === "uncertain") return "The model is unsure. Check the evidence yourself.";
+    if (c.status === "unsupported" || c.status === "no_evidence") return "The source does not mention this.";
+    const r = c.reasons.find(x => /contradicts|magnitude|scale|unit|period|year|negat|direction|differs|mismatch/i.test(x));
+    if (!r) return "The source says otherwise.";
+    let m = r.match(/^magnitude x([\d.]+): claim '(.+)' vs evidence '(.+)'$/);
+    if (m) return `Off by a factor of ${m[1]}: the answer says ${m[2]}, the source says ${m[3]}.`;
+    if (/direction contradicts/.test(r)) return "Wrong direction: the source says the opposite.";
+    return r.replace(/^claim /, "");
   }
-
-  function renderVerify(v, response) {
-    $("summary").textContent = `${v.n_claims} claim(s), ${v.n_flagged} flagged · ${Math.round(v.latency_ms.total_excl_indexing || 0)} ms · model ${v.model.nli_path || "?"} (${v.model.nli_backend})`;
-    const ann = $("annotated"); ann.replaceChildren(); ann.hidden = false;
+  function renderStats(claims) {
+    const n = { supported: 0, contradicted: 0, unsupported: 0, uncertain: 0 };
+    claims.forEach(c => n[c.status === "no_evidence" ? "unsupported" : c.status]++);
+    const box = $("stats"); box.replaceChildren();
+    for (const k of Object.keys(n)) { const s = el("div", "stat " + k); s.append(el("b", null, n[k]), el("span", null, STATUS[k])); box.append(s); }
+  }
+  function renderAnnotated(claims, response) {
+    const ann = $("annotated"); ann.replaceChildren();
     let pos = 0;
-    const claims = [...v.claims].sort((a, b) => a.start - b.start);
-    for (const c of claims) {
+    for (const c of [...claims].sort((a, b) => a.start - b.start)) {
       if (c.start < pos) continue;
       ann.append(document.createTextNode(response.slice(pos, c.start)));
       const m = el("mark", c.status, response.slice(c.start, c.end));
-      m.tabIndex = 0; m.title = `${c.status} (${c.verdict})`; m.dataset.idx = c.index;
-      m.onclick = m.onkeydown = (ev) => { if (ev.type === "keydown" && ev.key !== "Enter") return; focusClaim(c.index); };
+      m.tabIndex = 0; m.title = STATUS[c.status]; m.dataset.idx = c.index;
+      m.onclick = () => focusClaim(c.index);
+      m.onkeydown = (ev) => { if (ev.key === "Enter") focusClaim(c.index); };
       ann.append(m); pos = c.end;
     }
     ann.append(document.createTextNode(response.slice(pos)));
+  }
+  function renderClaims(claims, repairs) {
     const list = $("claims"); list.replaceChildren();
-    for (const c of v.claims) {
-      const d = el("div", "claim"); d.id = "claim-" + c.index;
-      const h = el("h3"); h.append(el("span", "tag " + c.status, c.status.replace("_", " ")), document.createTextNode(c.claim));
-      d.append(h);
-      const conf = c.confidence == null ? "" : ` · confidence ${(c.confidence * 100).toFixed(0)}%`;
-      d.append(el("div", "hint", `verdict ${c.verdict} · rule ${c.rule} · symbolic ${c.symbolic_verdict}${conf}`));
-      if (c.reasons.length) { const ul = el("ul", "reasons"); c.reasons.slice(0, 4).forEach(r => ul.append(el("li", null, r))); d.append(ul); }
-      for (const e of c.evidence) {
-        const ev = el("div", "ev", e.text);
-        const where = e.kind === "table_row" ? `table ${e.table + 1}, row ${e.row + 1}` : (e.page ? `page ${e.page}, chars ${e.start}–${e.end}` : `chars ${e.start}–${e.end}`);
-        ev.append(el("small", null, `${e.source_id} · ${where} · similarity ${e.score.toFixed(2)}`));
-        d.append(ev);
+    for (const c of claims) {
+      const d = el("article", "claim " + c.status); d.id = "claim-" + c.index;
+      const head = el("div", "claim-head");
+      head.append(el("span", "tag", STATUS[c.status]), el("span", "claim-text", c.claim));
+      d.append(head, el("p", "why", explain(c)));
+      const top = c.evidence[0];
+      if (top && c.status !== "unsupported" && c.status !== "no_evidence") {
+        const q = el("div", "quote", top.text);
+        const where = top.kind === "table_row" ? `table ${top.table + 1}, row ${top.row + 1}` : (top.page ? `page ${top.page}` : "");
+        q.append(el("small", null, [sourceName(top.source_id), where].filter(Boolean).join(" · ")));
+        d.append(q);
       }
+      const r = repairs.get(c.index);
+      if (r && r.status === "repaired") {
+        const fix = el("div", "fix"); const diff = el("span", "diff");
+        diff.append(document.createTextNode("Suggested fix: "));
+        r.edits.forEach((e, i) => { if (i) diff.append(document.createTextNode(", ")); diff.append(el("del", null, e.before), document.createTextNode(" → "), el("ins", null, e.after)); });
+        const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.dataset.idx = c.index;
+        cb.onchange = renderFinal; lab.append(cb, document.createTextNode("Accept"));
+        fix.append(diff, lab); d.append(fix);
+      } else if (r && r.status === "needs_review" && c.status === "contradicted") {
+        d.append(el("p", "muted", "No safe automatic fix. Edit this claim by hand."));
+      }
+      const det = el("details"); det.append(el("summary", null, "Details"));
+      const ul = el("ul");
+      ul.append(el("li", null, `Model verdict ${c.verdict}${c.confidence == null ? "" : ` (${Math.round(c.confidence * 100)}% confident)`} · rule ${c.rule} · symbolic check ${c.symbolic_verdict}`));
+      c.reasons.forEach(x => ul.append(el("li", null, x)));
+      c.evidence.forEach(e => ul.append(el("li", null, `Evidence (similarity ${e.score.toFixed(2)}): ${e.text}`)));
+      det.append(ul); d.append(det);
       list.append(d);
     }
   }
+  function approved() { return [...document.querySelectorAll("#claims input[type=checkbox]")].filter(c => c.checked).map(c => +c.dataset.idx); }
+  function renderFinal() {
+    if (!state) return;
+    const ok = new Set(approved());
+    const edits = state.claims.filter(c => c.status === "repaired" && ok.has(c.index)).flatMap(c => c.edits).sort((a, b) => b.start - a.start);
+    let text = state.original;
+    for (const e of edits) text = text.slice(0, e.start) + e.after + text.slice(e.end);
+    $("final").textContent = text;
+  }
   function focusClaim(i) {
-    document.querySelectorAll("mark.active").forEach(m => m.classList.remove("active"));
+    document.querySelectorAll(".active").forEach(m => m.classList.remove("active"));
     document.querySelector(`mark[data-idx="${i}"]`)?.classList.add("active");
-    $("claim-" + i)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const card = $("claim-" + i); card?.classList.add("active");
+    card?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
-  function renderRepairs(r) {
-    lastRepairId = r.repair_id;
-    const box = $("repairList"); box.replaceChildren(); $("repairs").hidden = false; $("final").textContent = r.original;
-    const todo = r.claims.filter(c => c.status !== "unchanged");
-    if (!todo.length) box.append(el("p", "hint", "Nothing to repair."));
-    for (const c of todo) {
-      const d = el("div", "repair");
-      d.append(el("span", "tag " + (c.status === "repaired" ? "supported" : "unsupported"), c.status.replace("_", " ")));
-      if (c.status === "repaired") {
-        const line = el("div");
-        for (const e of c.edits) { line.append(el("del", null, e.before), document.createTextNode(" → "), el("ins", null, e.after), document.createTextNode("  ")); }
-        d.append(line, el("div", "hint", c.reason));
-        const lab = el("label"); lab.style.fontWeight = "400";
-        const cb = el("input"); cb.type = "checkbox"; cb.style.width = "auto"; cb.dataset.idx = c.index;
-        lab.append(cb, document.createTextNode(" approve this edit")); d.append(lab);
-      } else {
-        d.append(el("div", null, c.claim), el("div", "hint", c.reason));
-      }
-      box.append(d);
-    }
-  }
-  async function run(withRepair) {
-    showError(); busy(true); $("repairs").hidden = true;
-    const p = payload();
+
+  $("check").onclick = async () => {
+    showError();
+    const src = $("source").value.trim();
+    const p = { response: $("response").value, sources: src ? [{ text: src }] : [], source_ids: stored.map(s => s.source_id) };
+    if (!p.sources.length && !p.source_ids.length) return showError("Add a source document first.");
+    if (!p.response.trim()) return showError("Paste the answer you want to check.");
+    busy(true, "Checking…");
     try {
-      if (!p.response.trim()) throw new Error("Enter the response to check.");
-      if (!p.sources.length && !p.source_ids.length) throw new Error("Add at least one source.");
-      if (withRepair) {
-        const r = await call("/v1/repair", { method: "POST", headers: headers(), body: JSON.stringify(p) });
-        renderVerify(r.verification, p.response); renderRepairs(r);
-      } else {
-        const v = await call("/v1/verify", { method: "POST", headers: headers(), body: JSON.stringify(p) });
-        renderVerify(v, p.response);
-      }
+      state = await call("/v1/repair", { method: "POST", headers: headers(), body: JSON.stringify(p) });
+      const v = state.verification;
+      const repairs = new Map(state.claims.map(c => [c.index, c]));
+      $("empty").hidden = true; $("results").hidden = false;
+      renderStats(v.claims); renderAnnotated(v.claims, p.response); renderClaims(v.claims, repairs);
+      $("output").hidden = !state.claims.some(c => c.status === "repaired");
+      renderFinal();
+      $("meta").textContent = `${v.n_claims} claims · ${Math.round(v.latency_ms.total_excl_indexing || 0)} ms · ${v.model.nli_path || v.model.nli_backend}`;
     } catch (e) { showError(e); } finally { busy(false); }
-  }
-  $("verify").onclick = () => run(false);
-  $("repair").onclick = () => run(true);
-  $("apply").onclick = async () => {
-    const approve = [...document.querySelectorAll("#repairList input[type=checkbox]")].filter(c => c.checked).map(c => +c.dataset.idx);
-    const reject = [...document.querySelectorAll("#repairList input[type=checkbox]")].filter(c => !c.checked).map(c => +c.dataset.idx);
+  };
+  $("save").onclick = async () => {
+    if (!state) return;
+    const approve = approved();
+    const reject = state.claims.filter(c => c.status === "repaired" && !approve.includes(c.index)).map(c => c.index);
     showError(); busy(true);
     try {
-      const r = await call(`/v1/repair/${lastRepairId}/decision`, { method: "POST", headers: headers(), body: JSON.stringify({ approve, reject }) });
+      const r = await call(`/v1/repair/${state.repair_id}/decision`, { method: "POST", headers: headers(), body: JSON.stringify({ approve, reject }) });
       $("final").textContent = r.final_text;
+      $("save").textContent = "Saved ✓";
+      setTimeout(() => { $("save").textContent = "Save decisions"; }, 2000);
     } catch (e) { showError(e); } finally { busy(false); }
+  };
+  $("copy").onclick = async () => {
+    await navigator.clipboard.writeText($("final").textContent).catch(() => {});
+    $("copy").textContent = "Copied ✓"; setTimeout(() => { $("copy").textContent = "Copy text"; }, 1500);
   };
 })();
 </script>

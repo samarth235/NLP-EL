@@ -521,7 +521,9 @@ class Repairer:
             evidence = " ".join(c.evidence)
             cr = ClaimRepair(claim=c.claim, start=c.start, end=c.end, verdict_before=c.final_verdict,
                              status=UNCHANGED, evidence=c.evidence)
-            if c.final_verdict == "Neutral":
+            if getattr(c, "status", "") == "uncertain":
+                cr.status, cr.reason = NEEDS_REVIEW, "verdict uncertain; check by hand, not repaired"
+            elif c.final_verdict == "Neutral":
                 cr.status, cr.reason = NEEDS_REVIEW, "evidence does not cover the claim; not repaired"
             elif c.final_verdict == "Contradicted":
                 sym = self.gate.verify(c.claim, evidence)
