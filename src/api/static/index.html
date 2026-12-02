@@ -31,16 +31,7 @@
     font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--paper);
     font-variant-numeric: tabular-nums;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --paper: #16181d; --sheet: #1e2128; --ink: #e8e6df; --muted: #a2a6b0; --rule: #343843; --line: #2a2e37;
-      --act: #5fc0c8; --act-dark: #8bd6dc; --act-wash: #173235;
-      --ok: #74cf98; --ok-wash: #18301f; --bad: #ff8f84; --bad-wash: #3b1b18;
-      --warn: #f0bf62; --warn-wash: #362a12; --rev: #a9b6e6; --rev-wash: #222a40;
-    }
-    .stamp { mix-blend-mode: normal !important; }
-    .btn { color: #0f1a1c !important; }
+    color-scheme: light;    /* always light, even when the OS is in dark mode */
   }
   * { box-sizing: border-box; }
   body { margin: 0; }
