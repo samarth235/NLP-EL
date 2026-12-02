@@ -373,7 +373,11 @@
       const x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label", "Clear the answer loaded from " + (out.filename || f.name));
       x.onclick = () => { $("response").value = ""; $("answer-file").replaceChildren(); $("response").focus(); };
       chip.append(x); $("answer-file").replaceChildren(chip);
-    } catch (e) { showError(e); } finally { busy(false); $("answer-upload").value = ""; }
+    } catch (e) {
+      showError(/^Not Found$/i.test(e.message)
+        ? "This server is running an older version without answer upload. Stop it (Ctrl+C) and start it again, then reload this page."
+        : e);
+    } finally { busy(false); $("answer-upload").value = ""; }
   }
   $("answer-upload").addEventListener("change", () => loadAnswerFile($("answer-upload").files[0]));
   const drop = $("answer-drop");
