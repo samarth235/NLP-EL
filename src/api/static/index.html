@@ -109,6 +109,17 @@
   #error { color: var(--bad); background: var(--bad-wash); border-left: 3px solid var(--bad); padding: .55rem .75rem; font-size: .9rem; margin: .9rem 0 0; white-space: pre-wrap; }
   #error:empty { display: none; }
   #auth { margin-top: 1rem; }
+  /* answer box: paste or drop a file */
+  .answer-tools { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+  .file-btn { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; }
+  .file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .file-btn:focus-within { outline: 3px solid var(--act); outline-offset: 2px; }
+  .dropzone { position: relative; }
+  .dropzone.over textarea { border: 2px dashed var(--act); background: var(--act-wash); }
+  .dropzone.over::after { content: "Drop the answer file here"; position: absolute; inset: 0; display: grid; place-items: center;
+    font-weight: 600; color: var(--act-dark); pointer-events: none; }
+  .dropzone.over textarea::placeholder { color: transparent; }
+  #answer-file:empty { display: none; }
 
   /* results */
   .empty { padding: 3.5rem 1.5rem; text-align: center; color: var(--muted); }
@@ -222,8 +233,18 @@
     </div>
 
     <div class="block">
-      <p class="step"><span><span class="ref">B</span>AI answer to check</span></p>
-      <textarea id="response" aria-label="Answer to check" placeholder="e.g. Revenue rose 12% to $4.2 billion in fiscal 2023, while operating margin fell to 18%."></textarea>
+      <p class="step"><span><span class="ref">B</span>AI answer to check</span>
+        <label class="btn-quiet file-btn" for="answer-upload">Upload file
+          <input id="answer-upload" type="file" accept=".txt,.md,.pdf,.html,.htm,text/plain,text/markdown,application/pdf,text/html">
+        </label>
+      </p>
+      <div class="dropzone" id="answer-drop">
+        <textarea id="response" aria-label="Answer to check" aria-describedby="answer-hint" placeholder="Paste the answer, or drop a .txt, .md, .pdf or .html file here."></textarea>
+      </div>
+      <div class="answer-tools">
+        <div class="chips" id="answer-file" aria-live="polite"></div>
+      </div>
+      <p class="hint" id="answer-hint">The text from a file is put in the box so you can still edit it.</p>
     </div>
 
     <button class="btn" id="check" type="button">Check claims</button>
@@ -340,10 +361,38 @@
       stored.push({ source_id: info.source_id, title: info.title || `${t.toUpperCase()} ${$("form").value}` }); renderSources();
     } catch (e) { showError(e); } finally { busy(false); }
   });
+  // Answer from a file: the server extracts the text, which goes into the box (still editable)
+  async function loadAnswerFile(f) {
+    if (!f) return;
+    showError(); busy(true, "Reading file…");
+    try {
+      const fd = new FormData(); fd.append("file", f);
+      const out = await call("/v1/answers/extract", { method: "POST", headers: headers(false), body: fd });
+      $("response").value = out.text;
+      const chip = el("span", "chip", `${out.filename || f.name} · ${out.chars.toLocaleString()} chars`);
+      const x = el("button", null, "×"); x.type = "button"; x.setAttribute("aria-label", "Clear the answer loaded from " + (out.filename || f.name));
+      x.onclick = () => { $("response").value = ""; $("answer-file").replaceChildren(); $("response").focus(); };
+      chip.append(x); $("answer-file").replaceChildren(chip);
+    } catch (e) { showError(e); } finally { busy(false); $("answer-upload").value = ""; }
+  }
+  $("answer-upload").addEventListener("change", () => loadAnswerFile($("answer-upload").files[0]));
+  const drop = $("answer-drop");
+  ["dragenter", "dragover"].forEach(t => drop.addEventListener(t, (ev) => {
+    if (![...(ev.dataTransfer?.types || [])].includes("Files")) return;
+    ev.preventDefault(); drop.classList.add("over");
+  }));
+  ["dragleave", "dragend"].forEach(t => drop.addEventListener(t, () => drop.classList.remove("over")));
+  drop.addEventListener("drop", (ev) => {
+    drop.classList.remove("over");
+    if (!ev.dataTransfer?.files?.length) return;
+    ev.preventDefault(); loadAnswerFile(ev.dataTransfer.files[0]);
+  });
+  $("response").addEventListener("input", () => { if (!$("response").value) $("answer-file").replaceChildren(); });
+
   $("example").onclick = () => {
     $("source").value = "Total revenue for fiscal 2023 was $4.2 billion, an increase of 12% compared with $3.75 billion in fiscal 2022. Operating margin declined to 18% from 21% in the prior year. Net income was $512 million in fiscal 2023.";
     $("response").value = "Revenue rose 12% to $4.2 billion in fiscal 2023. Operating margin improved to 21%. Net income was $5.12 billion in fiscal 2023. The company plans to open 40 new stores next year.";
-    selectTab($("tab-paste"));
+    selectTab($("tab-paste")); $("answer-file").replaceChildren();
   };
 
   // Results

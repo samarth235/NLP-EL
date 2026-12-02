@@ -55,7 +55,8 @@ the colour-coded answer, the per-claim status, the evidence quote and the reason
 ("Wrong direction: the source says the opposite").
 
 **3. Planted mistakes and repair (2 min).** Paste `samples/1_source_annual_summary.txt` as the
-source and `samples/1_answer.txt` as the answer. All 7 claims come out right: a billion vs
+source and `samples/1_answer.txt` as the answer (use **Upload file** next to the answer box, or drag
+the file onto it, instead of copy-pasting). All 7 claims come out right: a billion vs
 million error, a wrong year and a wrong direction are caught, and each has a suggested fix.
 Tick **Accept** on a fix, then **Save decisions**: nothing changes without a person approving.
 

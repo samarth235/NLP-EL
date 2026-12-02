@@ -56,7 +56,8 @@ Open <http://localhost:8000>.
 
 **Case 1, pasted text**
 1. On the **Paste text** tab, paste the contents of `1_source_annual_summary.txt`.
-2. Paste the contents of `1_answer.txt` into **AI answer to check**.
+2. Paste the contents of `1_answer.txt` into **AI answer to check**, or click **Upload file** next to it
+   (or drag the file onto the box). Answers can be .txt, .md, .pdf or .html.
 3. Click **Check claims**.
 4. Tick **Accept** on the suggested fixes, then click **Save decisions** and **Copy text**.
 

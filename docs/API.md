@@ -36,6 +36,7 @@ Status codes:
 | GET | `/v1/models` | loaded model, temperature, fusion settings, release hashes, repair version |
 | POST | `/v1/sources` | store `{text, tables?, title?}` and get a `source_id` (content-addressed) |
 | POST | `/v1/sources/upload` | multipart `file`: .txt / .pdf / .html |
+| POST | `/v1/answers/extract` | multipart `file`: .txt / .md / .pdf / .html; returns `{text, format, chars, filename, n_tables}` for the answer box. Nothing is stored |
 | POST | `/v1/sources/edgar` | `{ticker | cik, form: "10-K"|"10-Q"|..., accession?, include_xbrl?}` |
 | GET / DELETE | `/v1/sources/{id}` | metadata / delete |
 | POST | `/v1/verify` | `{response, sources?: [{text, tables?}], source_ids?: [...], fusion?: "gated"}` |

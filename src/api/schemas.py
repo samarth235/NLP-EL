@@ -123,6 +123,15 @@ class DecisionIn(_Strict):
     reviewer: str | None = Field(None, max_length=100)
 
 
+class ExtractOut(BaseModel):
+    """Plain text pulled from an uploaded answer file. Nothing is stored."""
+    text: str
+    format: str
+    chars: int
+    filename: str | None = None
+    n_tables: int = 0
+
+
 class DecisionOut(BaseModel):
     repair_id: str
     final_text: str

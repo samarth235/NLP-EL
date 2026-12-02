@@ -78,6 +78,22 @@ def test_sources_are_tenant_isolated(client):
     assert client.get(f"/v1/sources/{sid}", headers=H).status_code == 404
 
 
+def test_extract_answer_from_files(client):
+    ans = "Revenue was $120.5 million in 2022. Operating margin rose to 14.2% in 2022."
+    r = client.post("/v1/answers/extract", headers=H, files={"file": ("a.txt", io.BytesIO(ans.encode()), "text/plain")})
+    assert r.status_code == 200, r.text
+    assert r.json()["text"] == ans and r.json()["format"] == "text"
+    html = f"<html><body><p>{ans}</p></body></html>".encode()
+    r = client.post("/v1/answers/extract", headers=H, files={"file": ("a.html", io.BytesIO(html), "text/html")})
+    assert r.status_code == 200 and "14.2%" in r.json()["text"] and r.json()["format"] == "html"
+    r = client.post("/v1/answers/extract", headers=H, files={"file": ("x.bin", io.BytesIO(b"\x00\x01" * 100), "application/octet-stream")})
+    assert r.status_code == 415
+    r = client.post("/v1/answers/extract", headers=H, files={"file": ("e.txt", io.BytesIO(b"   "), "text/plain")})
+    assert r.status_code == 422
+    r = client.post("/v1/answers/extract", files={"file": ("a.txt", io.BytesIO(ans.encode()), "text/plain")})
+    assert r.status_code == 401
+
+
 def test_upload_text_and_reject_binary(client):
     r = client.post("/v1/sources/upload", headers=H, files={"file": ("f.txt", io.BytesIO(SOURCE.encode()), "text/plain")})
     assert r.status_code == 200 and r.json()["format"] == "text"

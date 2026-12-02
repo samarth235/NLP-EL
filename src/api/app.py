@@ -43,6 +43,7 @@ from src.api.schemas import (
     DecisionOut,
     EdgarIn,
     EvidenceRef,
+    ExtractOut,
     RepairIn,
     RepairOut,
     SourceIn,
@@ -263,6 +264,27 @@ def create_app(settings: Settings | None = None, guardrail_factory: Callable | N
         audit.write("source_upload", tenant=t, source_id=doc["id"], sha256=doc["meta"]["sha256"],
                     format=doc["meta"]["format"], bytes=len(data))
         return info
+
+    @app.post("/v1/answers/extract", response_model=ExtractOut)
+    async def extract_answer(file: UploadFile = File(...), t: str = Depends(tenant)):
+        """Read an AI answer from a .txt / .md / .pdf / .html file so it need not be pasted.
+        Returns the text only; the file is not stored."""
+        data = await file.read(settings.max_body_bytes + 1)
+        if len(data) > settings.max_body_bytes:
+            raise HTTPException(413, "file too large")
+        try:
+            doc = await run(parse_bytes, data, file.filename or "", file.content_type or "")
+        except ParseError as e:
+            raise HTTPException(415, str(e)) from e
+        text = doc["text"].strip()
+        if not text:
+            raise HTTPException(422, "no text found in the file (a scanned PDF has no text layer)")
+        if len(text) > settings.max_response_chars:
+            raise HTTPException(413, f"answer longer than {settings.max_response_chars:,} characters")
+        audit.write("answer_extract", tenant=t, sha256=doc["meta"]["sha256"], format=doc["meta"]["format"],
+                    bytes=len(data))
+        return ExtractOut(text=text, format=doc["meta"]["format"], chars=len(text),
+                          filename=(file.filename or None), n_tables=len(doc["tables"]))
 
     @app.post("/v1/sources/edgar", response_model=SourceInfo)
     async def edgar(body: EdgarIn, t: str = Depends(tenant)):
