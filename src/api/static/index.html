@@ -267,6 +267,7 @@
         <div class="out-actions">
           <button id="save" class="btn-quiet" type="button">Save decisions</button>
           <button id="copy" class="btn-quiet" type="button">Copy text</button>
+          <button id="recheck" class="btn-quiet" type="button" title="Put the corrected answer in the answer box and check it again">Check corrected answer</button>
         </div>
       </div>
       <p class="meta" id="meta"></p>
@@ -510,9 +511,20 @@
     try {
       const r = await call(`/v1/repair/${state.repair_id}/decision`, { method: "POST", headers: headers(), body: JSON.stringify({ approve, reject }) });
       $("final").textContent = r.final_text;
-      $("save").textContent = "Saved ✓";
-      setTimeout(() => { $("save").textContent = "Save decisions"; }, 2000);
+      // the accepted fixes now replace the answer in the input box
+      $("response").value = r.final_text;
+      $("answer-file").replaceChildren();
+      $("save").textContent = r.applied.length ? `Saved ✓ · answer box updated (${r.applied.length} fix${r.applied.length > 1 ? "es" : ""})` : "Saved ✓ · no fixes accepted";
+      setTimeout(() => { $("save").textContent = "Save decisions"; }, 4000);
     } catch (e) { showError(e); } finally { busy(false); }
+  };
+  $("recheck").onclick = async () => {
+    if (!state) return;
+    if (!approved().length) return showError("Tick Accept on at least one fix first.");
+    await $("save").onclick();            // record the decisions and put the corrected text in the box
+    if ($("response").value !== $("final").textContent) return;  // save failed; its error is shown
+    $("check").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    $("check").click();
   };
   $("copy").onclick = async () => {
     await navigator.clipboard.writeText($("final").textContent).catch(() => {});
