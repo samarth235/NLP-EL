@@ -1,7 +1,7 @@
 # Demo guide: run it locally and show it
 
-A 10-minute walk-through for presenting the guardrail. Everything runs on the laptop.
-Internet is needed only for the optional SEC EDGAR step.
+A 10-minute walk-through for presenting the guardrail. Everything runs on the laptop;
+no internet is needed.
 
 ## 1. What you need
 
@@ -12,7 +12,6 @@ Internet is needed only for the optional SEC EDGAR step.
 | Trained NLI model (INT8 ONNX, 172 MB) | `models/nli-onnx-int8/` | **Not in git.** Copy the whole `models/` folder (or at least `nli-onnx-int8/`) to any other machine |
 | Calibration and manifest | `release/` | In git |
 | A browser | | Chrome or Safari |
-| *Optional:* SEC contact string | `SEC_USER_AGENT` | Only for live EDGAR filings, e.g. `"Your Name your.email@example.com"` |
 
 On a fresh machine:
 
@@ -34,12 +33,6 @@ GUARDRAIL_ALLOW_ANONYMOUS=1 .venv/bin/uvicorn src.api.app:create_app --factory -
 
 Wait for the `models loaded` line (a few seconds), then open <http://localhost:8000>.
 Keep that terminal open; `Ctrl+C` stops the server.
-
-With live EDGAR filings as well:
-
-```bash
-SEC_USER_AGENT="Your Name your.email@example.com" GUARDRAIL_ALLOW_ANONYMOUS=1 .venv/bin/uvicorn src.api.app:create_app --factory --port 8000
-```
 
 Check it before the demo: <http://localhost:8000/health/ready> should say ready.
 
@@ -70,11 +63,7 @@ which the model never saw in training. Use:
 Compare with `samples/real/ANSWER_KEY.md`. On ALXN, 4 of 5 claims match the key; the fifth
 is sent to review ("uncertain") rather than passed or wrongly blocked.
 
-**5. Live filing from SEC EDGAR (optional, 2 min).** Needs internet and `SEC_USER_AGENT`.
-SEC EDGAR tab → ticker `AAPL`, form `10-K` → write a sentence using a number from the filing,
-then change the number and check again.
-
-**6. Results (2 min).** From `README.md` → Results:
+**5. Results (2 min).** From `README.md` → Results:
 
 * Test set, 5,370 pairs: macro-F1 0.849 (fused) vs 0.429 zero-shot NLI and 0.586 cosine
   similarity; contradiction recall 0.86.
@@ -82,7 +71,7 @@ then change the number and check again.
 * Whole filing pages: only 5% of altered claims pass as Supported.
 * Latency about 80 ms per answer on a laptop CPU.
 
-**7. Honest limits (1 min).** True claims that need a calculation on real pages often go to
+**6. Honest limits (1 min).** True claims that need a calculation on real pages often go to
 review: on the 10 real pages, 17 of 32 claims match the key exactly, and most misses are true
 claims marked uncertain. It is a review aid, not an auto-blocker. See
 "Not done / limitations" in `README.md`.
@@ -105,7 +94,6 @@ their SHA-256 hashes.
 | **TAT-QA** (`data/raw/tatqa/`) | 2,756 real annual-report tables + paragraphs with Q&A | 16 MB | training/val/test pairs |
 | **RAGTruth** (`data/raw/ragtruth/`) | 17,790 LLM responses with human-marked hallucination spans | 35 MB | out-of-domain test |
 | **HaluEval QA** (`data/raw/halueval/`) | 10,000 QA items with hallucinated answers | 6 MB | out-of-domain test |
-| **SEC EDGAR** (live) | Any US company's filings, fetched on demand | | demo step 5 |
 
 Built from FinQA + TAT-QA: claim–evidence pairs in `data/processed/` (val 5,434, test 5,370;
 the full training set is 43,780 pairs per `data/processed/stats.json`, while the

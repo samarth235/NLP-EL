@@ -138,20 +138,7 @@ curl -s localhost:8000/v1/repair -H 'Content-Type: application/json' -d '{"respo
 Health and metrics: <http://localhost:8000/health/ready> and <http://localhost:8000/metrics>.
 Full reference: `docs/API.md`.
 
-## 7. Real filings from SEC EDGAR (optional)
-
-The SEC requires a contact in the User-Agent of every request. Start the server with your
-own name and email:
-
-```bash
-SEC_USER_AGENT="Your Name your.email@example.com" GUARDRAIL_ALLOW_ANONYMOUS=1 .venv/bin/uvicorn src.api.app:create_app --factory --port 8000
-```
-
-Then use the **SEC EDGAR** tab with a ticker such as `AAPL` and form `10-K`. Write an answer
-from numbers you can see in that filing (for example its total net sales) and change a few of
-them to test.
-
-## 8. Real filings from the FinQA test set
+## 7. Real filings from the FinQA test set
 
 The model was trained on claims built from **FinQA** (real 10-K pages from S&P 500 companies)
 and **TAT-QA** (real annual reports). `make_real_samples.py` turns held-out FinQA test pages,
@@ -210,7 +197,7 @@ review, and 5% of altered claims pass as Supported. To rerun:
 
 Set `WEAK_OVERRIDE_POLICY = "contradicted"` to get the old behaviour back.
 
-## 9. Automated tests
+## 8. Automated tests
 
 ```bash
 .venv/bin/python -m pytest -q

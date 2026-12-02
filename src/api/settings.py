@@ -56,7 +56,6 @@ class Settings:
     source_ttl_s: int = field(default_factory=lambda: _int("GUARDRAIL_SOURCE_TTL_S", 24 * 3600))
     neutral_flag_below: float = field(default_factory=lambda: _float("GUARDRAIL_NEUTRAL_FLAG_BELOW", 1.0))
     repair_generator: str = field(default_factory=lambda: os.environ.get("GUARDRAIL_REPAIR_GENERATOR", "none"))
-    enable_edgar: bool = field(default_factory=lambda: _bool("GUARDRAIL_ENABLE_EDGAR", True))
     enable_ui: bool = field(default_factory=lambda: _bool("GUARDRAIL_ENABLE_UI", True))
     audit_path: str = field(default_factory=lambda: os.environ.get("GUARDRAIL_AUDIT_PATH", "data/audit/audit.jsonl"))
     audit_retention_days: int = field(default_factory=lambda: _int("GUARDRAIL_AUDIT_RETENTION_DAYS", 30))

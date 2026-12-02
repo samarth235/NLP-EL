@@ -110,7 +110,7 @@ src/retrieve/        dense / BM25 / hybrid retrieval with citation offsets
 src/nli/             NLI training, inference (torch / ONNX, temperature), export + INT8
 src/pipeline/        fusion, Guardrail.verify() / repair(), CLI
 src/repair/          evidence-grounded repair with re-verification
-src/sources/         safe TXT/PDF/HTML parsing and the SEC EDGAR adapter
+src/sources/         safe TXT/PDF/HTML parsing
 src/api/             FastAPI service, auth, rate limits, audit log, metrics, review UI
 src/models/          model manifest and pinned fetch
 eval/                metrics, baselines, ablations, calibration, repair, RAGTruth, HaluEval, FinBench, latency

@@ -5,7 +5,7 @@
 Build and start:
 
 ```bash
-cp .env.example .env              # set GUARDRAIL_API_KEYS (and SEC_USER_AGENT for EDGAR)
+cp .env.example .env              # set GUARDRAIL_API_KEYS
 python -m src.models.fetch --repo <hf-repo> --revision <sha> --only nli-onnx-int8   # or train + export
 docker compose up -d --build
 curl -s localhost:8000/health/ready
@@ -44,7 +44,6 @@ docker compose down
 
 | Symptom | Behaviour | Action |
 | --- | --- | --- |
-| EDGAR unreachable or rate-limited | Retries with backoff. After 5 consecutive failures the circuit opens for 60 s and the last cached copy is served. Otherwise the endpoint returns 503. | Wait, or upload the filing instead. |
 | Verification takes too long | Returns 504 after `GUARDRAIL_REQUEST_TIMEOUT_S`. | Raise `GUARDRAIL_MAX_CONCURRENCY` only if there are free CPU cores. Reduce source size. |
 | Rate limit hit | 429 with `Retry-After`. | Raise `GUARDRAIL_RATE_LIMIT_PER_MIN` for that deployment. |
 | Flan-T5 repair generator fails | Rule-based repair still works. The claim is returned as `needs_review` with "generator failed". | None needed. |
@@ -54,11 +53,6 @@ docker compose down
 * **Retrieval embeddings:** in memory, keyed by the SHA-256 of the document set. They
   are cleared on restart.
 * **Stored sources:** expire after `GUARDRAIL_SOURCE_TTL_S`.
-* **EDGAR responses:** stored in `data/cache/edgar`. Delete the directory to force a
-  refetch.
-* **Amendments:** a filing is identified by its accession number. A 10-K/A gets a new
-  id, so stale indexes are never reused. `meta.amended_by` lists amendments for the same
-  period.
 
 ## Data deletion and retention
 

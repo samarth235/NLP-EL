@@ -10,7 +10,6 @@ Endpoints (all /v1 routes need ``X-API-Key`` unless anonymous mode is on):
     GET  /v1/models              model, fusion and version metadata
     POST /v1/sources             store a text/table source -> source_id
     POST /v1/sources/upload      store an uploaded .txt / .pdf / .html file
-    POST /v1/sources/edgar       fetch a SEC filing (10-K / 10-Q) and store it
     GET  /v1/sources/{id}        source metadata;  DELETE removes it
     POST /v1/verify              verify a response against sources
     POST /v1/repair              verify + propose evidence-grounded repairs (not applied)
@@ -41,7 +40,6 @@ from src.api.schemas import (
     ClaimRepairOut,
     DecisionIn,
     DecisionOut,
-    EdgarIn,
     EvidenceRef,
     ExtractOut,
     RepairIn,
@@ -65,8 +63,7 @@ def _default_factory(settings: Settings):
     return Guardrail(threads=settings.nli_threads, neutral_flag_below=settings.neutral_flag_below)
 
 
-def create_app(settings: Settings | None = None, guardrail_factory: Callable | None = None,
-               edgar_factory: Callable | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, guardrail_factory: Callable | None = None) -> FastAPI:
     settings = settings or Settings()
     settings.validate()
     configure_logging(settings.log_level)
@@ -293,27 +290,6 @@ def create_app(settings: Settings | None = None, guardrail_factory: Callable | N
                     bytes=len(data))
         return ExtractOut(text=text, format=doc["meta"]["format"], chars=len(text),
                           filename=(file.filename or None), n_tables=len(doc["tables"]))
-
-    @app.post("/v1/sources/edgar", response_model=SourceInfo)
-    async def edgar(body: EdgarIn, t: str = Depends(tenant)):
-        if not settings.enable_edgar:
-            raise HTTPException(404, "EDGAR ingestion is disabled")
-        if not (body.ticker or body.cik):
-            raise HTTPException(422, "give ticker or cik")
-        from src.sources.edgar import EdgarClient, EdgarError, SourceUnavailable
-
-        try:
-            client = (edgar_factory or EdgarClient)()
-            doc = await run(lambda: client.fetch_filing(ticker=body.ticker, cik=body.cik, form=body.form,
-                                                        accession=body.accession, include_xbrl=body.include_xbrl))
-        except SourceUnavailable as e:
-            raise HTTPException(503, str(e)) from e
-        except EdgarError as e:
-            raise HTTPException(422, str(e)) from e
-        info = store_doc(t, doc, f"{doc['meta'].get('ticker') or doc['meta']['cik']} {doc['meta']['form']} "
-                                 f"{doc['meta']['filing_date']}")
-        audit.write("source_edgar", tenant=t, source_id=doc["id"], url=doc["meta"]["url"], sha256=doc["meta"]["sha256"])
-        return info
 
     @app.get("/v1/sources/{source_id}", response_model=SourceInfo)
     def get_source(source_id: str, t: str = Depends(tenant)):

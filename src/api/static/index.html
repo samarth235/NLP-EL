@@ -211,7 +211,6 @@
       <div class="tabs" role="tablist" aria-label="How to add the source">
         <button role="tab" id="tab-paste" aria-controls="panel-paste" aria-selected="true" tabindex="0" data-tab="paste" type="button">Paste text</button>
         <button role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" tabindex="-1" data-tab="upload" type="button">Upload file</button>
-        <button role="tab" id="tab-edgar" aria-controls="panel-edgar" aria-selected="false" tabindex="-1" data-tab="edgar" type="button">SEC EDGAR</button>
       </div>
       <div data-panel="paste" id="panel-paste" role="tabpanel" aria-labelledby="tab-paste">
         <textarea id="source" aria-label="Source text" placeholder="Paste filing or report text here."></textarea>
@@ -220,14 +219,6 @@
         <label class="drop" for="file">Choose a .txt, .pdf or .html file. Tables in HTML are kept.
           <input id="file" type="file" accept=".txt,.pdf,.html,.htm,text/plain,application/pdf,text/html" style="margin-top:.75rem">
         </label>
-      </div>
-      <div data-panel="edgar" id="panel-edgar" role="tabpanel" aria-labelledby="tab-edgar" hidden>
-        <div class="row">
-          <input id="ticker" type="text" aria-label="Ticker" placeholder="Ticker, e.g. AAPL">
-          <select id="form" aria-label="Form"><option>10-K</option><option>10-Q</option></select>
-          <button id="fetch" class="btn-quiet" type="button">Fetch</button>
-        </div>
-        <p class="hint">Pulls the latest filing of that type from SEC EDGAR.</p>
       </div>
       <div class="chips" id="sources" aria-live="polite"></div>
     </div>
@@ -286,7 +277,7 @@
 
 <footer>
   <p>Decision support, not an audit opinion. It highlights claims to look into; a person approves every fix.</p>
-  <p>Model trained on FinQA and TAT-QA (real 10-K and annual-report pages). Live filings come from SEC EDGAR.</p>
+  <p>Model trained on FinQA and TAT-QA (real 10-K and annual-report pages).</p>
 </footer>
 <script>
 (() => {
@@ -353,14 +344,6 @@
       const info = await call("/v1/sources/upload", { method: "POST", headers: headers(false), body: fd });
       stored.push({ source_id: info.source_id, title: info.title || f.name }); renderSources();
     } catch (e) { showError(e); } finally { busy(false); $("file").value = ""; }
-  });
-  $("fetch").addEventListener("click", async () => {
-    const t = $("ticker").value.trim(); if (!t) return;
-    showError(); busy(true);
-    try {
-      const info = await call("/v1/sources/edgar", { method: "POST", headers: headers(), body: JSON.stringify({ ticker: t, form: $("form").value }) });
-      stored.push({ source_id: info.source_id, title: info.title || `${t.toUpperCase()} ${$("form").value}` }); renderSources();
-    } catch (e) { showError(e); } finally { busy(false); }
   });
   // Answer from a file: the server extracts the text, which goes into the box (still editable)
   async function loadAnswerFile(f) {

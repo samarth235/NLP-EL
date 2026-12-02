@@ -28,14 +28,6 @@ class SourceInfo(BaseModel):
     meta: dict = Field(default_factory=dict)
 
 
-class EdgarIn(_Strict):
-    ticker: str | None = Field(None, max_length=10, pattern=r"^[A-Za-z.\-]{1,10}$")
-    cik: int | None = Field(None, ge=1, le=9_999_999_999)
-    form: Literal["10-K", "10-Q", "10-K/A", "10-Q/A"] = "10-K"
-    accession: str | None = Field(None, pattern=r"^\d{10}-\d{2}-\d{6}$")
-    include_xbrl: bool = False
-
-
 class VerifyIn(_Strict):
     response: str = Field(..., min_length=1, description="the LLM output to check")
     sources: list[SourceIn] = Field(default_factory=list, description="inline source documents")
