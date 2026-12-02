@@ -82,9 +82,17 @@ def create_app(settings: Settings | None = None, guardrail_factory: Callable | N
 
     def load():
         try:
-            state["guard"] = factory(settings)
+            guard = factory(settings)
+            # spaCy, the embedding model and the ONNX session load lazily on first use, which made
+            # the first real request take seconds. Run one tiny check before reporting ready.
+            t0 = time.perf_counter()
+            try:
+                guard.verify("Revenue was $10 million in 2023.", ["Revenue was $10 million in 2023."])
+            except Exception:  # noqa: BLE001 - warm-up is best effort; real requests report errors
+                log.warning("warm-up check failed", exc_info=True)
+            state["guard"] = guard
             state["loaded_at"] = time.time()
-            log.info("models loaded")
+            log.info("models loaded", extra={"warmup_ms": round((time.perf_counter() - t0) * 1000)})
         except Exception as e:  # noqa: BLE001
             state["error"] = f"{type(e).__name__}: {e}"
             log.exception("model load failed")

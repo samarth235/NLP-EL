@@ -505,7 +505,10 @@
       renderStats(v.claims); renderAnnotated(v.claims, p.response); renderClaims(v.claims, repairs);
       $("output").hidden = !state.claims.some(c => c.status === "repaired");
       renderFinal();
-      $("meta").textContent = `${v.n_claims} claims · ${Math.round(v.latency_ms.total_excl_indexing || 0)} ms · ${v.model.nli_path || v.model.nli_backend}`;
+      const L = v.latency_ms, ms = (x) => `${Math.round(x || 0)} ms`;
+      const idx = L.index_sources > 1 ? ` · reading the source ${ms(L.index_sources)}` : "";
+      $("meta").textContent = `${v.n_claims} claims checked in ${ms(L.total_excl_indexing)} (${ms(L.total_excl_indexing / Math.max(v.n_claims, 1))} per claim)${idx} · ${v.model.nli_path || v.model.nli_backend}`;
+      $("meta").title = Object.entries(L).map(([k, x]) => `${k.replace(/_/g, " ")}: ${ms(x)}`).join("\n");
     } catch (e) { showError(e); } finally { busy(false); }
   };
   $("save").onclick = async () => {

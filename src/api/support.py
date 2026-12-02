@@ -129,7 +129,7 @@ class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         out = {"ts": round(record.created, 3), "level": record.levelname, "logger": record.name,
                "msg": record.getMessage()}
-        for k in ("request_id", "tenant", "path", "method", "status", "latency_ms", "n_claims", "n_flagged"):
+        for k in ("request_id", "tenant", "path", "method", "status", "latency_ms", "n_claims", "n_flagged", "warmup_ms"):
             if hasattr(record, k):
                 out[k] = getattr(record, k)
         if record.exc_info:

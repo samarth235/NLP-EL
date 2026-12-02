@@ -235,7 +235,11 @@ The test set has 1,778 perturbed claims, each with a known true version.
 
 An earlier run on the same laptop under heavy load measured 139 ms mean / 175 ms p95.
 Latency depends strongly on machine load, so measure on the target hardware. The model
-load (cold start) takes 20–150 s.
+load (cold start) takes 20–150 s. The service then runs one warm-up check (about 4 s: spaCy,
+the embedding model and the ONNX session load on first use) before `/health/ready` reports
+ready, so the first real request is as fast as later ones. A new source document is indexed
+once (about 30 ms for a short text, about 110 ms for a 5,000-character filing page); later
+checks against it reuse the index.
 
 ### Symbolic engine and retrieval
 
