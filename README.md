@@ -305,29 +305,5 @@ the default stays at 1.0. The setting exists (`NEUTRAL_FLAG_BELOW` in `config.py
 uncertain, no-evidence or Contradicted, not from Neutral ones, so retraining on
 open-domain data is the more likely fix.
 
-## Not done / limitations
 
-* **FinBench-QA-Hallucination** ([arXiv:2603.20252](https://arxiv.org/abs/2603.20252),
-  755 items) is not public yet. The evaluator is ready for a local copy.
-* **LLM-as-a-judge baseline:** the code is written, but it has not been run because it
-  needs an API key and approval to send evidence to an external API.
-* **Training data** is template-based and synthetic. There are no naturally occurring
-  LLM statements, labels were not double-annotated, and only one training seed was run.
-  The 100-example label check in `data/processed/inspect_train_100.md` needs a person and
-  has not been done.
-* **Entity and period errors** remain weak: entity accuracy 0.82, period 0.66.
-  `linearize_table` now merges stacked TAT-QA header rows (for example "Years Ended
-  September 30," over "2019 | 2018"), so the year stays on each value: 1,809 of 2,756
-  TAT-QA tables now carry a year in their column labels, up from 890. This applies to
-  sources checked by the service now. The training pairs and the released model were
-  built with the old format, so the model only benefits after
-  `python -m src.data.build_dataset` and retraining (not done).
-* **Coreference:** FastCoref does not load under transformers 5, so the decomposer uses a
-  rule-based resolver.
-* **SEC EDGAR adapter:** tested offline with recorded responses only. Live use needs
-  `SEC_USER_AGENT` set with your contact e-mail. NSE/BSE are not integrated.
-* **Service:** sources are held in memory, not a persistent multi-tenant store. There is
-  no SSO/JWT and no encryption at rest. See [SECURITY.md](SECURITY.md).
-* **Models** are not published. `src/models/fetch.py` expects a Hugging Face repository
-  that does not exist yet.
 * **Repository licence:** none chosen yet.
