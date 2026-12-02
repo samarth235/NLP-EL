@@ -171,6 +171,15 @@
   details { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
   details summary { cursor: pointer; width: fit-content; }
   details ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+  /* "How this was decided": label | plain sentence, one row per check */
+  .decided { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .9rem; margin: .5rem 0 0;
+    padding: .55rem .7rem; background: var(--sheet); border: 1px solid var(--line); border-radius: var(--radius); }
+  .decided dt { font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .decided dd { margin: 0; color: var(--ink); line-height: 1.45; }
+  .decided dd .mark { display: inline-block; width: 1.1em; font-weight: 700; }
+  .decided dd.ok .mark { color: var(--ok); }
+  .decided dd.bad .mark { color: var(--bad); }
+  @media (max-width: 520px) { .decided { grid-template-columns: 1fr; } .decided dt { margin-top: .3rem; } }
 
   #output { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
   #final { white-space: pre-wrap; padding: .8rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
@@ -403,6 +412,80 @@
     if (/direction contradicts/.test(r)) return "Wrong direction: the source says the opposite.";
     return r.replace(/^claim /, "");
   }
+  // "How this was decided": turn the engine's terse reasons into short plain sentences.
+  const tidy = (s) => s.replace(/\$ (?=[\d-])/g, "$").replace(/\s+/g, " ").trim();
+  function plainCalc(desc) {
+    let m;
+    desc = tidy(desc);
+    if ((m = desc.match(/^change (.+) -> (.+) in %$/))) return `% change from ${m[1]} to ${m[2]}`;
+    if ((m = desc.match(/^(.+) \/ (.+) in %$/))) return `${m[1]} as a % of ${m[2]}`;
+    if ((m = desc.match(/^avg\((.+)\)$/))) return `average of ${m[1]}`;
+    if ((m = desc.match(/^(.+) - (.+) \(pp\)$/))) return `${m[1]} minus ${m[2]}, in percentage points`;
+    return desc.replace(/ - /g, " minus ").replace(/ \+ /g, " plus ").replace(/ \/ /g, " divided by ");
+  }
+  const roundNum = (x) => { const v = +x; return Math.abs(v) >= 100 ? v.toFixed(0) : Math.abs(v) >= 1 ? v.toFixed(2).replace(/\.?0+$/, "") : v.toPrecision(3); };
+  function plainReason(r) {
+    let m;
+    r = tidy(r);
+    if ((m = r.match(/^'(.+)' matches evidence '(.+)'$/))) return ["Numbers", `${m[1]} is in the source (${m[2]})`, "ok"];
+    if ((m = r.match(/^'(.+)' derivable: (.+) = (\S+)$/))) return ["Numbers", `${m[1]} is calculated from the source: ${plainCalc(m[2])} = ${roundNum(m[3])}`, "ok"];
+    if ((m = r.match(/^'(.+)' = (.+) \((\d{4})->(\d{4})\)$/))) return ["Numbers", `${m[1]} is calculated from the source: ${plainCalc(m[2])}`, "ok"];
+    if ((m = r.match(/^'(.+)' not found or derivable from evidence$/))) return ["Numbers", `${m[1]} is not in the source, and no simple calculation on it gives this figure`, "bad"];
+    if ((m = r.match(/^'(.+)' belongs to \[(.+)\] in evidence, not (\d+)$/))) return ["Numbers", `${m[1]} is the source's figure for ${m[2]}, not ${m[3]}`, "bad"];
+    if ((m = r.match(/^'(.+)' implies change (\d+)->(\d+); claim says (\d+)->(\d+)$/))) return ["Numbers", `${m[1]} only works as a change from ${m[2]} to ${m[3]}; the answer says ${m[4]} to ${m[5]}`, "bad"];
+    if ((m = r.match(/^magnitude x([\d.]+): claim '(.+)' vs evidence '(.+)'$/))) return ["Numbers", `The answer says ${m[2]}, the source says ${m[3]}: off by ${m[1]}×`, "bad"];
+    if ((m = r.match(/^scale swap: claim '(.+)' vs evidence '(.+?)'(?: \(document reports in x(.+)\))?$/))) return ["Numbers", `The answer says ${m[1]}, the source says ${m[2]}${m[3] ? ` (the page reports in ×${m[3]})` : ""}: wrong scale, such as million vs billion`, "bad"];
+    if ((m = r.match(/^unit swap: claim '(.+)' vs evidence '(.+)' \((.+)\)$/))) return ["Numbers", `The answer says ${m[1]}, the source says ${m[2]}: wrong unit (${m[3].replace("bps", "basis points")})`, "bad"];
+    if (r === "periods agree") return ["Years", "Same years or periods as the source", "ok"];
+    if (/year\(s\)|quarter\(s\)|^comparison/.test(r)) return ["Years", r
+      .replace(/year\(s\) \[(.+?)\] not in evidence \[(.+?)\]/, "the answer mentions $1, but the source covers $2")
+      .replace(/quarter\(s\) \[(.+?)\] not in evidence \[(.+?)\]/, "the answer mentions quarter $1, but the source covers $2")
+      .replace(/comparison \[(.+?)\] vs evidence \[(.+?)\]/, "the answer compares $1, the source compares $2")
+      .replace(/'/g, ""), "bad"];
+    if (/^direction (matches|agrees|wording agrees)/.test(r)) return ["Direction", "Up or down, it moves the same way as in the source", "ok"];
+    if (/says increase but number is negative/.test(r)) return ["Direction", "The answer says it went up, but the figure is negative", "bad"];
+    if (/direction/.test(r)) return ["Direction", "The answer says the opposite of the source (up vs down)", "bad"];
+    return ["Check", r, null];
+  }
+  const RULE_TEXT = {
+    nli: "The language model decided; the number checks found nothing that overrules it.",
+    nli_confident: "A number could not be traced, but the model is confident the claim is true, so the model decided.",
+    nli_neutral_gate: "The model says the source does not cover this, so it is not called false.",
+    symbolic_anchored_override: "The number check overruled the model: a figure clearly does not match the source.",
+    symbolic_strong_override: "The number check overruled the model: a figure clearly does not match the source.",
+    symbolic_override: "The number check overruled the model.",
+    symbolic_weak_override: "A number could not be traced to the source, and the model was not confident the claim is true.",
+    symbolic_weak_review: "The model says true, but a number could not be traced to the source, so a person should check.",
+    nli_vs_symbolic_review: "The numbers check out but the model says false, so a person should check.",
+    symbolic_only: "Decided by the number check alone.",
+  };
+  function decisionRows(c) {
+    const rows = [];
+    const seen = new Set();
+    for (const r of c.reasons) {
+      const row = plainReason(r);
+      const key = row.join("|");
+      if (!seen.has(key)) { seen.add(key); rows.push(row); }
+    }
+    if (!c.reasons.length) rows.push(["Numbers", "No figures to check against the source", null]);
+    const p = c.probabilities || {};
+    const word = { Entailed: "true", Contradicted: "false", Neutral: "not covered by the source" };
+    const best = Object.entries(p).sort((a, b) => b[1] - a[1])[0];
+    if (best) rows.push(["Language model", `Reads it as ${word[best[0]] || best[0]} (${Math.round(best[1] * 100)}% sure)`,
+      best[0] === "Entailed" ? "ok" : best[0] === "Contradicted" ? "bad" : null]);
+    let rule = RULE_TEXT[c.rule] || c.rule;
+    if (c.status === "uncertain" && c.rule === "nli") rule = "The model is not sure (under 50%), so a person should check.";
+    if (c.status === "no_evidence") rule = "Nothing in the source is close enough to this claim.";
+    if (c.rule === "nli" && c.verdict === "Contradicted" && rows.some(r => r[0] === "Numbers" && r[2] === "ok")
+        && rows.every(r => r[2] !== "bad" || r[0] === "Language model"))
+      rule = "The model says false, but every number checks out. The model cannot do arithmetic, so this may be a false alarm on a calculated figure: check it yourself.";
+    rows.push(["Final call", rule, null]);
+    c.evidence.slice(0, 2).forEach((e, i) => {
+      const t = tidy(e.text);
+      rows.push([i ? "Next closest" : "Closest in source", `${t.length > 180 ? t.slice(0, 177) + "…" : t} (match ${e.score.toFixed(2)})`, null]);
+    });
+    return rows;
+  }
   function renderStats(claims) {
     const n = { supported: 0, contradicted: 0, unsupported: 0, uncertain: 0 };
     claims.forEach(c => n[c.status === "no_evidence" ? "unsupported" : c.status]++);
@@ -457,11 +540,15 @@
         body.append(el("p", "note", "No safe automatic fix. Edit this claim by hand."));
       }
       const det = el("details"); det.append(el("summary", null, "How this was decided"));
-      const ul = el("ul");
-      ul.append(el("li", null, `Model verdict ${c.verdict}${c.confidence == null ? "" : ` (${Math.round(c.confidence * 100)}% confident)`} · rule ${c.rule} · symbolic check ${c.symbolic_verdict}`));
-      c.reasons.forEach(x => ul.append(el("li", null, x)));
-      c.evidence.forEach(e => ul.append(el("li", null, `Evidence (similarity ${e.score.toFixed(2)}): ${e.text}`)));
-      det.append(ul); body.append(det);
+      const dl = el("dl", "decided");
+      for (const [label, text, tone] of decisionRows(c)) {
+        dl.append(el("dt", null, label));
+        const dd = el("dd", tone || null);
+        if (tone) dd.append(el("span", "mark", tone === "ok" ? "✓" : tone === "bad" ? "✗" : "?"));
+        dd.append(document.createTextNode(text));
+        dl.append(dd);
+      }
+      det.append(dl); body.append(det);
       d.append(el("span", "claim-no", "No." + String(i + 1).padStart(2, "0")), body);
       list.append(d);
     });
