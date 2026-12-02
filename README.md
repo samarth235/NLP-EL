@@ -86,9 +86,11 @@ send it for review.
 | Test set and ablations (CIs, calibration, rates) | `python -m eval.evaluate --split test` |
 | Repair evaluation | `python -m eval.eval_repair` |
 | Baselines: cosine, zero-shot NLI | `python -m eval.run_baselines` |
-| Baseline: LLM-as-a-judge (sends data to the Anthropic API) | `python -m eval.run_llm_judge --limit 500 --allow-external-api` |
+| Baseline: LLM-as-a-judge (sends data to an external API) | `python -m eval.run_llm_judge --provider gemini --limit 500 --allow-external-api` (key: `GEMINI_API_KEY` in `.env`), or `--provider anthropic` |
 | Retrieval (dense / BM25 / hybrid) | `python -m eval.eval_retrieval --mode dense` |
 | Symbolic engine alone | `python -m eval.eval_symbolic --split val` |
+| Whole filing pages (as the service is used) | `python -m eval.eval_fullpage --split test --pages 268` |
+| RAGTruth Neutral-flag threshold (dev = RAGTruth train slice) | `python -m eval.tune_ragtruth` |
 | RAGTruth / HaluEval | `python -m eval.eval_ragtruth --limit 150`, `python -m eval.eval_halueval --limit 500` |
 | FinBench-QA-Hallucination (local copy) | `python -m eval.eval_finbench --file <path>` |
 | Latency | `python -m eval.benchmark_latency --threads 4` |
@@ -249,6 +251,23 @@ load (cold start) takes 20–150 s.
   | hybrid | 0.77 | 0.64 |
   | BM25 | 0.66 | 0.55 |
 
+### Whole filing pages (`eval/results/fullpage_test.json`)
+
+The test table above pairs each claim with its gold evidence. Here each claim is checked
+against its whole FinQA page instead (retrieval top-2, dense), the way the service runs.
+268 test pages, 1,779 claims (656 true, 656 altered, 467 true claims from other filings):
+
+| Claim group | Result |
+| --- | --- |
+| True claims | 34% supported, 29% sent to review (uncertain), 34% false alarm |
+| Altered claims | 70% caught, 24% sent to review, **5% passed as supported** |
+| Claims from other filings | 93% marked unsupported |
+| Altered claims caught, by type | unit/scale 100%, negation 90%, period 77%, magnitude 42%, entity 39% |
+
+This confirms the validation result for `WEAK_OVERRIDE_POLICY = "uncertain_if_entailed"`
+(false alarms on true claims 33% on val, 34% on test). Most remaining false alarms come
+from retrieval missing the right row or from arithmetic the symbolic engine cannot redo.
+
 ### Out of domain
 
 These benchmarks are sampled, and the guardrail does not transfer well to them yet.
@@ -263,7 +282,24 @@ misses open-domain hallucinations. Its training data is short, financial and
 template-based. Likely fixes:
 
 * add RAGTruth train/dev and MNLI/ANLI as marked supplemental training data
-* tune the Neutral→flag decision on RAGTruth dev data
+* ~~tune the Neutral→flag decision on RAGTruth dev data~~ tried, see below
+
+**Neutral→flag threshold** (`eval/results/ragtruth_neutral_threshold.json`). A Neutral
+claim is flagged only when P(Entailed) is below *t*. *t* was tuned on 300 responses from
+the RAGTruth train split (dev F1 0.632 → 0.638 at *t* = 0.15) and checked on the same 150
+test responses as above:
+
+| *t* | Response P / R / F1 | Span P / R / F1 |
+| --- | --- | --- |
+| 1.0 (default, flag every Neutral) | 0.42 / 0.92 / 0.57 | 0.07 / 0.68 / 0.13 |
+| 0.15 | 0.45 / 0.92 / 0.60 | 0.06 / 0.38 / 0.10 |
+
+Response-level F1 rises a little but span F1 falls, and the dev gain is within noise, so
+the default stays at 1.0. The setting exists (`NEUTRAL_FLAG_BELOW` in `config.py`,
+`GUARDRAIL_NEUTRAL_FLAG_BELOW` for the service, `--neutral-flag-below` in
+`eval.eval_ragtruth`). Most open-domain over-flagging comes from claims marked
+uncertain, no-evidence or Contradicted, not from Neutral ones, so retraining on
+open-domain data is the more likely fix.
 
 ## Not done / limitations
 
@@ -273,9 +309,15 @@ template-based. Likely fixes:
   needs an API key and approval to send evidence to an external API.
 * **Training data** is template-based and synthetic. There are no naturally occurring
   LLM statements, labels were not double-annotated, and only one training seed was run.
-  The 100-example label check in `data/processed/inspect_train_100.md` has not been done.
-* **Entity and period errors** remain weak: entity accuracy 0.82, period 0.66. TAT-QA
-  multi-row headers lose their year columns when tables are linearised.
+  The 100-example label check in `data/processed/inspect_train_100.md` needs a person and
+  has not been done.
+* **Entity and period errors** remain weak: entity accuracy 0.82, period 0.66.
+  `linearize_table` now merges stacked TAT-QA header rows (for example "Years Ended
+  September 30," over "2019 | 2018"), so the year stays on each value: 1,809 of 2,756
+  TAT-QA tables now carry a year in their column labels, up from 890. This applies to
+  sources checked by the service now. The training pairs and the released model were
+  built with the old format, so the model only benefits after
+  `python -m src.data.build_dataset` and retraining (not done).
 * **Coreference:** FastCoref does not load under transformers 5, so the decomposer uses a
   rule-based resolver.
 * **SEC EDGAR adapter:** tested offline with recorded responses only. Live use needs

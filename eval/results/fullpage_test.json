@@ -1,0 +1,32 @@
+{
+  "split": "test",
+  "pages": 268,
+  "results": [
+    {
+      "exact": 0.6251,
+      "true_supported": 0.3369,
+      "true_false_alarm": 0.3445,
+      "true_review": 0.2881,
+      "altered_caught": 0.6951,
+      "altered_review": 0.2409,
+      "altered_missed": 0.0518,
+      "other_unsupported": 0.9315,
+      "n": {
+        "other_filing": 467,
+        "true": 656,
+        "altered": 656
+      },
+      "altered_caught_by_type": {
+        "entity": 0.387,
+        "magnitude": 0.423,
+        "negation": 0.898,
+        "period": 0.773,
+        "unit_scale": 1.0
+      },
+      "top_k": 2,
+      "mode": "dense",
+      "tau": 0.9,
+      "weak": "uncertain_if_entailed"
+    }
+  ]
+}

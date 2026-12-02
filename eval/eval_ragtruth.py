@@ -9,6 +9,7 @@ Metrics
     span-level:     character-overlap P/R/F1 (micro over all responses)
 
 Usage: python -m eval.eval_ragtruth [--limit 300] [--task QA|Summary|Data2txt] [--coref rule|none]
+                                   [--neutral-flag-below 1.0]
 """
 from __future__ import annotations
 
@@ -54,6 +55,8 @@ def main():
     ap.add_argument("--fusion", default="gated")
     ap.add_argument("--nli", default=None)
     ap.add_argument("--backend", default=None)
+    ap.add_argument("--neutral-flag-below", type=float, default=config.NEUTRAL_FLAG_BELOW,
+                    help="flag a Neutral claim only if P(Entailed) is below this (1.0 = always)")
     args = ap.parse_args()
 
     resp = [r for r in read_jsonl(config.RAW_DIR / "ragtruth" / "response.jsonl") if r["split"] == "test"]
@@ -63,7 +66,8 @@ def main():
     random.Random(config.SEED).shuffle(resp)
     resp = resp[: args.limit]
 
-    g = Guardrail(nli_path=args.nli, nli_backend=args.backend, coref=args.coref, fusion=args.fusion)
+    g = Guardrail(nli_path=args.nli, nli_backend=args.backend, coref=args.coref, fusion=args.fusion,
+                  neutral_flag_below=args.neutral_flag_below)
     gold_resp, pred_resp, lat = [], [], []
     tp = fp = fn = 0
     for r in resp:
@@ -84,6 +88,7 @@ def main():
     rc = tp / (tp + fn) if tp + fn else 0.0
     res = {
         "n": len(resp), "task": args.task or "all", "coref": args.coref, "fusion": args.fusion,
+        "neutral_flag_below": args.neutral_flag_below,
         "response_level": binary_metrics(gold_resp, pred_resp),
         "span_level_char": {"precision": p, "recall": rc, "f1": 2 * p * rc / (p + rc) if p + rc else 0.0},
         "latency_incl_indexing": latency_stats(lat),

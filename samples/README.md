@@ -199,7 +199,9 @@ a claim as true and only the "number not found or derivable" check fails, the cl
 **Uncertain** (for human review, no fix offered) instead of Contradicted. On 150 validation
 pages (996 claims, `python -m eval.eval_fullpage --split val --grid`) this halved false alarms
 on true claims (65% to 33%) while altered claims passed as Supported stayed at 6%; about a
-third of true claims now go to review. It has not yet been confirmed on the test pages:
+third of true claims now go to review. On the 268 test pages (1,779 claims,
+`eval/results/fullpage_test.json`) it holds: false alarms on true claims 34%, 29% go to
+review, and 5% of altered claims pass as Supported. To rerun:
 
 ```bash
 .venv/bin/python -m eval.eval_fullpage --split test --pages 268

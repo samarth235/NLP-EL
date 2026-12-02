@@ -146,31 +146,111 @@ def _cell(s) -> str:
     return re.sub(r"\s+", " ", str(s)).strip()
 
 
-def linearize_table(table: list[list], max_rows: int | None = None) -> list[str]:
-    """One sentence per data row: 'Revenue: 2022 = 120.5; 2021 = 100.0.'"""
+# A cell is header-like when it holds no data value: text, a year, or a unit/scale marker
+# such as "(in millions)", "$'000", "2019 €m" or "%".
+_YEAR = re.compile(r"(?:19|20)\d\d")
+_DATE = re.compile(
+    r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b|"
+    r"\b\d{1,2}\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\b|"
+    r"\b(?:q[1-4]|h[12]|fy)\b",
+    re.I,
+)
+_UNIT_ONLY = re.compile(
+    r"^[\s($€£¥%'’]*(?:in\s+)?(?:\$|us\$|€|£|¥|%|'000|’000|000s?|thousands?|millions?|billions?|m|bn|k)?"
+    r"[\s)'’]*$",
+    re.I,
+)
+
+
+def _is_header_cell(c: str) -> bool:
+    if not c:
+        return True
+    rest = _YEAR.sub("", _DATE.sub("", c))
+    if not re.search(r"\d", rest):  # text, years, unit markers
+        return True
+    return bool(_UNIT_ONLY.match(rest))
+
+
+def _header_row_count(table: list[list[str]]) -> int:
+    """Leading rows that describe columns rather than hold data.
+
+    Row 0 is always a header (as in FinQA). Later rows count while their row-label cell is
+    empty and none of their value cells holds a data number, or when every value is a bare
+    year ('At December 31: | 2019 | 2018'), e.g. TAT-QA's
+    ['', 'Years Ended September 30,', ''] / ['', '2019', '2018'] / ['', '(in millions)', ''].
+    """
+    n = 1
+    while n < len(table) - 1:
+        cells = table[n]
+        vals = [c for c in cells[1:] if c]
+        years_only = bool(vals) and all(_YEAR.fullmatch(c) for c in vals)
+        if not years_only and (cells[0] or not all(_is_header_cell(c) for c in cells[1:])):
+            break
+        n += 1
+    return n
+
+
+def _column_headers(header_rows: list[list[str]], width: int) -> list[str]:
+    """Merge stacked header rows into one label per column.
+
+    A row with a single non-empty value cell (a spanning caption such as "Fiscal" or
+    "(in millions)") applies to every value column; otherwise each label is carried right
+    until the next one (a group like "Domestic | | International | ").
+    """
+    cols: list[list[str]] = [[] for _ in range(width)]
+    for row in header_rows:
+        row = row + [""] * (width - len(row))
+        if row[0]:
+            cols[0].append(row[0])
+        vals = row[1:]
+        filled = [v for v in vals if v]
+        if len(filled) == 1 and width > 2:
+            spread = [filled[0]] * len(vals)
+        else:
+            spread, cur = [], ""
+            for v in vals:
+                cur = v or cur
+                spread.append(cur)
+        for j, v in enumerate(spread, start=1):
+            if v and v not in cols[j]:
+                cols[j].append(v)
+    return [" ".join(c) for c in cols]
+
+
+def _linearize_pairs(table: list[list], max_rows: int | None = None) -> list[tuple[str, str]]:
     if not table:
         return []
-    header = [_cell(h) for h in table[0]]
-    rows = []
-    for r in table[1:]:
-        cells = [_cell(c) for c in r]
+    width = max(len(r) for r in table)
+    t = [[_cell(c) for c in r] + [""] * (width - len(r)) for r in table]
+    nh = _header_row_count(t)
+    header = _column_headers(t[:nh], width)
+    out = []
+    for cells in t[nh:]:
         if not any(cells[1:]):
             continue
-        name = cells[0] or "row"
+        label = cells[0]
+        name = label or "row"
         parts = []
         for h, v in zip(header[1:], cells[1:]):
             if v:
                 parts.append(f"{h} = {v}" if h else v)
         if header[0] and header[0] not in name:
             name = f"{name} ({header[0]})"
-        rows.append(f"{name}: " + "; ".join(parts) + ".")
-        if max_rows and len(rows) >= max_rows:
+        out.append((label, f"{name}: " + "; ".join(parts) + "."))
+        if max_rows and len(out) >= max_rows:
             break
-    return rows
+    return out
+
+
+def linearize_table(table: list[list], max_rows: int | None = None) -> list[str]:
+    """One sentence per data row: 'Revenue: 2022 = 120.5; 2021 = 100.0.'
+
+    Stacked header rows (common in TAT-QA) are merged, so a row reads
+    'Fixed Price: Years Ended September 30, 2019 = $ 1,452.4; ...' instead of losing the year.
+    """
+    return [s for _, s in _linearize_pairs(table, max_rows)]
 
 
 def table_rows_with_labels(table: list[list]) -> list[tuple[str, str]]:
     """(row_label, linearized_row) pairs for entity-substitution perturbations."""
-    lin = linearize_table(table)
-    labels = [_cell(r[0]) for r in table[1:] if any(_cell(c) for c in r[1:])]
-    return list(zip(labels, lin))
+    return _linearize_pairs(table)

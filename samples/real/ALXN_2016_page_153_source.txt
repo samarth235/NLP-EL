@@ -20,11 +20,10 @@ at december 31 , 2016 , we had $ 3081 outstanding on the term loan and zero outs
 at december 31 , 2016 , we had open letters of credit of $ 15 , and our borrowing availability under the revolving facility was $ 485 .
 the fair value of our long term debt , which is measured using level 2 inputs , approximates book value .
 the contractual maturities of our long-term debt obligations due subsequent to december 31 , 2016 are as follows: .
-2018: $ 2014 = 150.
-2019: $ 2014 = 175.
-2020: $ 2014 = 2756.
+2018 (2017): $ 2014 = 150.
+2019 (2017): $ 2014 = 175.
+2020 (2017): $ 2014 = 2756.
 based upon our intent and ability to make payments during 2017 , we included $ 175 within current liabilities on our consolidated balance sheet as of december 31 , 2016 , net of current deferred financing costs .
-9 .
 facility lease obligations new haven facility lease obligation in november 2012 , we entered into a lease agreement for office and laboratory space to be constructed in new haven , connecticut .
 the term of the lease commenced in 2015 and will expire in 2030 , with a renewal option of 10 years .
 although we do not legally own the premises , we are deemed to be the owner of the building due to the substantial improvements directly funded by us during the construction period based on applicable accounting guidance for build-to-suit leases .

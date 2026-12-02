@@ -59,10 +59,18 @@ class ClaimVerdict:
 class Report:
     claims: list[ClaimVerdict] = field(default_factory=list)
     latency_ms: dict = field(default_factory=dict)
+    neutral_flag_below: float = 1.0
+
+    def is_flagged(self, c: ClaimVerdict) -> bool:
+        if c.final_verdict == "Contradicted" or c.status in ("uncertain", "no_evidence"):
+            return True
+        if c.final_verdict == "Neutral":
+            return c.nli_probs.get("Entailed", 0.0) < self.neutral_flag_below if c.nli_probs else True
+        return False
 
     @property
     def flagged(self) -> list[ClaimVerdict]:
-        return [c for c in self.claims if c.final_verdict != "Entailed" or c.status in ("uncertain", "no_evidence")]
+        return [c for c in self.claims if self.is_flagged(c)]
 
     def to_dict(self) -> dict:
         return {"claims": [asdict(c) for c in self.claims], "latency_ms": self.latency_ms,
@@ -112,7 +120,8 @@ class Guardrail:
                  fusion: str = "gated", top_k: int = config.TOP_K, threads: int | None = None,
                  retrieval: str = config.RETRIEVAL_MODE, min_evidence_score: float = config.MIN_EVIDENCE_SCORE,
                  abstain_below: float = config.ABSTAIN_BELOW,
-                 weak_override: str = config.WEAK_OVERRIDE_POLICY):
+                 weak_override: str = config.WEAK_OVERRIDE_POLICY,
+                 neutral_flag_below: float = config.NEUTRAL_FLAG_BELOW):
         if use_nli and nli_path is None:
             nli_path, nli_backend = default_nli()
         self.decomposer = Decomposer(coref=coref)
@@ -125,6 +134,7 @@ class Guardrail:
         self.min_evidence_score = min_evidence_score
         self.abstain_below = abstain_below
         self.weak_override = weak_override
+        self.neutral_flag_below = neutral_flag_below
         self.nli_path, self.nli_backend = nli_path, (nli_backend or "torch") if use_nli else None
         self._repairer = None
 
@@ -133,7 +143,8 @@ class Guardrail:
                 "temperature": getattr(self.nli, "temperature", None), "fusion": self.fusion,
                 "fusion_tau": config.FUSION_TAU, "retrieval": self.retriever.mode, "top_k": self.retriever.top_k,
                 "embed_model": config.EMBED_MODEL, "min_evidence_score": self.min_evidence_score,
-                "abstain_below": self.abstain_below, "weak_override": self.weak_override, "coref": self.decomposer.coref}
+                "abstain_below": self.abstain_below, "weak_override": self.weak_override,
+                "neutral_flag_below": self.neutral_flag_below, "coref": self.decomposer.coref}
 
     # -- claim-level verification (also used for dataset evaluation) -------------
     def verify_pairs(self, claims: list[str], evidences: list[str], lat: dict | None = None,
@@ -188,7 +199,7 @@ class Guardrail:
             hits = self.retriever.retrieve([c.text for c in claims], units)
         evidences = [" ".join(h.text for h in hs) for hs in hits]
         res = self.verify_pairs([c.text for c in claims], evidences, lat, fusion=fusion)
-        rep = Report(latency_ms=lat)
+        rep = Report(latency_ms=lat, neutral_flag_below=self.neutral_flag_below)
         for c, hs, r in zip(claims, hits, res):
             status = r["status"]
             if self.min_evidence_score > 0 and (not hs or hs[0].score < self.min_evidence_score) \

@@ -134,7 +134,7 @@ def test_config_requires_keys_or_explicit_anonymous(tmp_path):
 def test_metrics_and_ui(client):
     client.get("/health/live")
     assert "guardrail_requests_total" in client.get("/metrics").text
-    assert "Claim verification review" in client.get("/").text
+    assert "Claim Ledger" in client.get("/").text
 
 
 def test_body_size_limit(tmp_path):

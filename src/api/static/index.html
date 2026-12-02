@@ -3,156 +3,273 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claim verification review</title>
+<meta name="description" content="Checks every claim in an AI-written financial answer against the source filing.">
+<title>Claim Ledger · fin-nli-guardrail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  /* Auditor's working paper: ledger cream, iron-gall ink, one teal action colour.
+     Status colours carry meaning only: green = supported, red = contradicted,
+     amber = not in the source, slate = needs a person. */
   :root {
-    --bg: #f6f5f1; --panel: #ffffff; --ink: #1c1c1a; --muted: #6b6a65; --line: #e3e0d8; --soft: #f1efe9;
-    --ok: #1f7a4d; --ok-bg: #e3f2e9; --bad: #b3261e; --bad-bg: #fbe4e1;
-    --warn: #8a5a00; --warn-bg: #fcf0d4; --info: #3b5b8c; --info-bg: #e6edf8; --accent: #2f4f7f;
+    --paper: #f5f2e9;       /* page: ledger cream */
+    --sheet: #fffdf8;       /* surfaces */
+    --ink: #1d2433;         /* text, strong rules */
+    --muted: #5f6573;
+    --rule: #dcd6c6;        /* hairlines */
+    --line: #e9e3d3;        /* ledger ruling */
+    --act: #13636e;         /* the one action colour: teal */
+    --act-dark: #0d4a53;
+    --act-wash: #e2f0ef;
+    --ok: #2c7a4b;  --ok-wash: #e3f1e7;
+    --bad: #b02a1f; --bad-wash: #fae6e2;
+    --warn: #9a6410; --warn-wash: #f9eed8;
+    --rev: #4a5a86; --rev-wash: #e8ebf5;
+    --radius: 4px;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15px; line-height: 1.55; color: var(--ink); background: var(--paper);
+    font-variant-numeric: tabular-nums;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --bg: #141413; --panel: #1d1d1b; --ink: #ecebe6; --muted: #a09e97; --line: #34332f; --soft: #262623;
-      --ok: #6fd3a0; --ok-bg: #16301f; --bad: #ff8a80; --bad-bg: #3a1917; --warn: #f0c060; --warn-bg: #352910;
-      --info: #9cb8e6; --info-bg: #1a2537; --accent: #9cb8e6; }
+    :root {
+      --paper: #16181d; --sheet: #1e2128; --ink: #e8e6df; --muted: #a2a6b0; --rule: #343843; --line: #2a2e37;
+      --act: #5fc0c8; --act-dark: #8bd6dc; --act-wash: #173235;
+      --ok: #74cf98; --ok-wash: #18301f; --bad: #ff8f84; --bad-wash: #3b1b18;
+      --warn: #f0bf62; --warn-wash: #362a12; --rev: #a9b6e6; --rev-wash: #222a40;
+    }
+    .stamp { mix-blend-mode: normal !important; }
+    .btn { color: #0f1a1c !important; }
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--ink); }
-  header { max-width: 1280px; margin: 0 auto; padding: 22px 24px 6px; }
-  header h1 { font-size: 20px; margin: 0; }
-  header p { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-  main { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(320px, 5fr) 7fr; gap: 20px; padding: 16px 24px 40px; align-items: start; }
-  @media (max-width: 920px) { main { grid-template-columns: 1fr; } }
-  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
-  .sticky { position: sticky; top: 16px; }
-  @media (max-width: 920px) { .sticky { position: static; } }
-  .step { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; }
-  .step + * { margin-top: 0; }
-  .block + .block { margin-top: 20px; }
-  textarea, input, select { width: 100%; font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
-  textarea { resize: vertical; min-height: 110px; }
-  #source { min-height: 170px; }
-  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
-  button.primary { background: var(--ink); color: var(--panel); border-color: var(--ink); width: 100%; padding: 12px; margin-top: 18px; }
-  button.link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 600; font-size: 12px; text-transform: none; letter-spacing: 0; }
-  button:disabled { opacity: .55; cursor: progress; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .tabs { display: flex; gap: 4px; background: var(--soft); border-radius: 8px; padding: 3px; margin-bottom: 10px; }
-  .tabs button { flex: 1; border: 0; background: none; padding: 6px; font-size: 13px; color: var(--muted); }
-  .tabs button[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
-  .row { display: flex; gap: 8px; }
-  .row select { width: 96px; flex: none; }
-  .drop { border: 1px dashed var(--line); border-radius: 8px; padding: 22px; text-align: center; color: var(--muted); font-size: 13px; }
-  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; background: var(--soft); border-radius: 999px; padding: 3px 4px 3px 10px; }
-  .chip button { border: 0; background: none; padding: 0 6px; font-size: 14px; color: var(--muted); }
-  .muted { color: var(--muted); font-size: 13px; }
-  #error { color: var(--bad); font-size: 13px; margin: 10px 0 0; white-space: pre-wrap; }
+  body { margin: 0; }
+  :focus-visible { outline: 3px solid var(--act); outline-offset: 2px; border-radius: 2px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 1rem; top: .75rem; background: var(--sheet); padding: .5rem 1rem; z-index: 10; }
+
+  /* top bar */
+  .topbar { position: sticky; top: 0; z-index: 5; background: var(--sheet); border-bottom: 1px solid var(--rule);
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    padding: .65rem clamp(1rem, 4vw, 2.5rem); }
+  .brand { display: flex; align-items: center; gap: .65rem; font-weight: 700; letter-spacing: -.01em; }
+  .brand small { font-weight: 400; color: var(--muted); }
+  .brand-mark { width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 3px; display: grid; place-items: center;
+    font: 600 .8rem var(--mono); box-shadow: 3px 3px 0 var(--act); }
+  .model-chip { font: .75rem var(--mono); color: var(--muted); border: 1px solid var(--rule); border-radius: 99px; padding: .15rem .6rem; }
+
+  .intro { max-width: 1240px; margin: 0 auto; padding: 1.75rem clamp(1rem, 4vw, 2.5rem) .25rem; }
+  h1 { font-size: clamp(1.6rem, 1.1rem + 1.8vw, 2.25rem); font-weight: 700; line-height: 1.15; margin: 0 0 .4rem; letter-spacing: -.02em; }
+  .lede { color: var(--muted); font-size: 1.03rem; margin: 0; max-width: 70ch; }
+
+  main { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(330px, 5fr) 7fr; gap: 1.5rem;
+    padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 3rem; align-items: start; }
+  @media (max-width: 940px) { main { grid-template-columns: 1fr; } }
+  .sheet { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: 1.25rem 1.35rem; }
+  .sticky { position: sticky; top: 72px; }
+  @media (max-width: 940px) { .sticky { position: static; } }
+
+  /* numbered steps, like schedule references on a working paper */
+  .step { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; margin: 0 0 .6rem; font-weight: 600; }
+  .step .ref { font: 600 .75rem var(--mono); color: var(--act); margin-right: .45rem; }
+  .block + .block { margin-top: 1.5rem; }
+  .hint { color: var(--muted); font-size: .85rem; margin: .45rem 0 0; }
+
+  input, select, textarea, button { font: inherit; color: inherit; }
+  textarea, input[type=text], input[type=password], select {
+    width: 100%; background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--radius); padding: .6rem .7rem; }
+  textarea:focus, input:focus, select:focus { border-color: var(--act); }
+  textarea { resize: vertical; min-height: 7rem; }
+  #source { min-height: 11rem; font-size: .9rem; }
+
+  .btn { display: block; width: 100%; margin-top: 1.35rem; border: 0; border-radius: var(--radius); background: var(--act); color: #fff;
+    font-weight: 600; padding: .8rem 1rem; cursor: pointer; letter-spacing: .01em; }
+  .btn:hover { background: var(--act-dark); }
+  .btn-quiet { border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sheet); padding: .45rem .85rem; cursor: pointer; font-weight: 500; }
+  .btn-quiet:hover { border-color: var(--muted); }
+  .link { border: 0; background: none; padding: 0; color: var(--act); font-weight: 500; font-size: .85rem; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px; }
+  button:disabled { opacity: .5; cursor: progress; }
+
+  /* index tabs: the chosen one is filled with ink and sits on the rule */
+  .tabs { display: flex; gap: .25rem; border-bottom: 2px solid var(--ink); margin-bottom: .75rem; overflow-x: auto; }
+  .tabs [role=tab] { border: 1px solid var(--rule); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; background: transparent;
+    padding: .45rem .85rem; cursor: pointer; color: var(--muted); font-weight: 600; font-size: .875rem; white-space: nowrap; }
+  .tabs [role=tab]:hover { color: var(--ink); background: var(--paper); }
+  .tabs [role=tab][aria-selected=true] { background: var(--ink); border-color: var(--ink); color: var(--sheet); }
+
+  .row { display: flex; gap: .5rem; }
+  .row select { width: 6.5rem; flex: none; }
+  .drop { display: block; border: 2px dashed var(--rule); border-radius: var(--radius); padding: 1.4rem; text-align: center; color: var(--muted); font-size: .9rem; cursor: pointer; }
+  .drop:hover { border-color: var(--act); }
+  .chips { display: flex; gap: .4rem; flex-wrap: wrap; margin-top: .65rem; }
+  .chip { display: inline-flex; align-items: center; gap: .3rem; font: .78rem var(--mono); background: var(--act-wash); color: var(--act-dark);
+    border: 1px solid currentColor; border-radius: 99px; padding: .1rem .15rem .1rem .65rem; }
+  .chip button { border: 0; background: none; padding: 0 .4rem; font-size: 1rem; line-height: 1; cursor: pointer; color: inherit; }
+  #error { color: var(--bad); background: var(--bad-wash); border-left: 3px solid var(--bad); padding: .55rem .75rem; font-size: .9rem; margin: .9rem 0 0; white-space: pre-wrap; }
   #error:empty { display: none; }
-  #auth { margin-top: 14px; }
-  .empty { text-align: center; padding: 60px 20px; color: var(--muted); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
-  .stat { border-radius: 8px; padding: 10px 12px; background: var(--soft); }
-  .stat b { display: block; font-size: 22px; line-height: 1.1; }
-  .stat span { font-size: 12px; }
-  .stat.supported b { color: var(--ok); } .stat.contradicted b { color: var(--bad); }
-  .stat.unsupported b { color: var(--warn); } .stat.uncertain b { color: var(--info); }
-  #annotated { white-space: pre-wrap; line-height: 2; padding: 14px; border-radius: 8px; background: var(--soft); margin-bottom: 18px; }
-  mark { color: inherit; border-radius: 3px; padding: 1px 2px; cursor: pointer; border-bottom: 2px solid; }
-  .supported { --c: var(--ok); --cb: var(--ok-bg); }
-  .contradicted { --c: var(--bad); --cb: var(--bad-bg); }
-  .unsupported, .no_evidence { --c: var(--warn); --cb: var(--warn-bg); }
-  .uncertain { --c: var(--info); --cb: var(--info-bg); }
-  mark { background: var(--cb); border-color: var(--c); }
+  #auth { margin-top: 1rem; }
+
+  /* results */
+  .empty { padding: 3.5rem 1.5rem; text-align: center; color: var(--muted); }
+  .empty b { color: var(--ink); }
+  .empty .lines { margin: 0 auto 1.25rem; width: 9rem; height: 4.5rem;
+    background: repeating-linear-gradient(var(--sheet) 0 17px, var(--rule) 17px 18px); border-left: 2px solid var(--bad); opacity: .8; }
+
+  .summary { display: flex; gap: 1.25rem; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    padding-bottom: 1.1rem; margin-bottom: 1.1rem; border-bottom: 2px solid var(--ink); }
+  .tally { display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; margin: 0; padding: 0; list-style: none; }
+  .tally li { display: grid; padding-left: .6rem; border-left: 3px solid var(--c); }
+  .tally b { font-size: 1.6rem; line-height: 1.1; font-weight: 700; }
+  .tally span { color: var(--muted); font-size: .8rem; }
+
+  /* the one bold element: a rectangular audit stamp with the overall verdict */
+  .stamp { flex: none; color: var(--c); border: 3px double currentColor; outline: 2px solid currentColor; outline-offset: 3px;
+    padding: .35rem .9rem .4rem; text-align: center; transform: rotate(-4deg); mix-blend-mode: multiply; margin: .4rem .6rem .4rem 0; }
+  .stamp b { display: block; font: 700 1.45rem/1.1 var(--mono); letter-spacing: .12em; }
+  .stamp small { display: block; font: 600 .68rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+  @media (prefers-reduced-motion: no-preference) {
+    .stamp.press { animation: press .3s cubic-bezier(.2,.9,.3,1.3) both; }
+    @keyframes press { from { transform: rotate(-4deg) scale(1.4); opacity: 0; } to { transform: rotate(-4deg) scale(1); opacity: 1; } }
+  }
+
+  .section-label { font: 600 .72rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .45rem; }
+  #annotated { white-space: pre-wrap; line-height: 2.1; padding: .3rem 1rem .5rem 1.25rem; margin-bottom: 1.4rem; border: 1px solid var(--rule);
+    border-left: 2px solid var(--bad); border-radius: var(--radius);
+    background: repeating-linear-gradient(var(--sheet) 0 calc(2.1em - 1px), var(--line) calc(2.1em - 1px) 2.1em); background-position: 0 .3rem; }
+  mark { color: inherit; border-radius: 2px; padding: 1px 2px; cursor: pointer; background: var(--w); border-bottom: 2px solid var(--c); }
   mark.active { outline: 2px solid var(--c); }
-  .claim { border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
-  .claim.active { box-shadow: 0 0 0 2px var(--c); }
-  .claim-head { display: flex; gap: 10px; align-items: baseline; }
-  .tag { flex: none; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; padding: 2px 7px; border-radius: 4px; background: var(--cb); color: var(--c); }
+
+  .supported { --c: var(--ok); --w: var(--ok-wash); }
+  .contradicted { --c: var(--bad); --w: var(--bad-wash); }
+  .unsupported, .no_evidence { --c: var(--warn); --w: var(--warn-wash); }
+  .uncertain { --c: var(--rev); --w: var(--rev-wash); }
+
+  /* ledger entries */
+  .claim { display: grid; grid-template-columns: 2.6rem 1fr; gap: 0 .75rem; padding: .9rem 0; border-top: 1px solid var(--rule); }
+  .claim:first-child { border-top: 0; }
+  .claim.active { background: var(--w); box-shadow: -6px 0 0 var(--w), 6px 0 0 var(--w); }
+  .claim-no { font: 600 .8rem var(--mono); color: var(--muted); padding-top: .15rem; border-right: 2px solid var(--c); }
+  .claim-body { min-width: 0; }
+  .claim-head { display: flex; gap: .6rem; align-items: baseline; flex-wrap: wrap; }
+  .pill { flex: none; display: inline-block; padding: 0 .55rem; border-radius: 99px; border: 1px solid currentColor; color: var(--c); background: var(--w);
+    font-size: .76rem; font-weight: 600; white-space: nowrap; }
   .claim-text { font-weight: 600; }
-  .why { margin: 6px 0 0; font-size: 13px; }
-  .quote { font-size: 13px; border-left: 3px solid var(--line); padding: 2px 10px; margin: 8px 0 0; color: var(--muted); }
-  .quote small { display: block; font-size: 11px; }
-  .fix { margin-top: 10px; padding: 10px; border-radius: 8px; background: var(--soft); font-size: 13px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .why { margin: .3rem 0 0; font-size: .9rem; }
+  .quote { font: .82rem/1.5 var(--mono); background: var(--paper); border-left: 3px solid var(--rule); padding: .45rem .7rem; margin: .55rem 0 0; overflow-wrap: anywhere; }
+  .quote small { display: block; font: 600 .72rem var(--mono); color: var(--act); margin-top: .25rem; }
+  .fix { margin-top: .6rem; padding: .55rem .7rem; border: 1px dashed var(--rule); border-radius: var(--radius); font-size: .9rem;
+    display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
   .fix .diff { flex: 1; min-width: 200px; }
-  .fix label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; font-weight: 600; }
-  .fix input { width: auto; }
-  del { background: var(--bad-bg); color: var(--bad); border-radius: 3px; padding: 0 2px; }
-  ins { background: var(--ok-bg); color: var(--ok); text-decoration: none; border-radius: 3px; padding: 0 2px; }
-  details { margin-top: 8px; font-size: 12px; color: var(--muted); }
+  .fix label { display: inline-flex; gap: .4rem; align-items: center; cursor: pointer; font-weight: 600; color: var(--act); }
+  .fix input { width: auto; accent-color: var(--act); }
+  del { background: var(--bad-wash); color: var(--bad); border-radius: 2px; padding: 0 3px; font-family: var(--mono); font-size: .85em; }
+  ins { background: var(--ok-wash); color: var(--ok); text-decoration: none; border-radius: 2px; padding: 0 3px; font-family: var(--mono); font-size: .85em; }
+  .note { color: var(--muted); font-size: .85rem; margin: .5rem 0 0; font-style: italic; }
+  details { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
   details summary { cursor: pointer; width: fit-content; }
-  details ul { margin: 6px 0 0; padding-left: 18px; }
-  #output { margin-top: 18px; }
-  #final { white-space: pre-wrap; padding: 14px; border-radius: 8px; background: var(--soft); }
-  .out-actions { display: flex; gap: 8px; margin-top: 10px; }
-  .meta { font-size: 12px; color: var(--muted); margin-top: 14px; text-align: right; }
+  details ul { margin: .4rem 0 0; padding-left: 1.1rem; }
+
+  #output { margin-top: 1.25rem; padding-top: 1rem; border-top: 2px solid var(--ink); }
+  #final { white-space: pre-wrap; padding: .8rem 1rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+  .out-actions { display: flex; gap: .5rem; margin-top: .65rem; }
+  .meta { font: .75rem var(--mono); color: var(--muted); margin: 1rem 0 0; text-align: right; }
+
+  footer { max-width: 1240px; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 2.5rem; border-top: 1px solid var(--rule);
+    font-size: .82rem; color: var(--muted); }
+  footer p { margin: 0 0 .3rem; max-width: 90ch; }
 </style>
 </head>
 <body>
-<header>
-  <h1>Claim verification review</h1>
-  <p>Checks every claim in an AI answer against your source documents. Decision support, not an audit opinion.</p>
+<a class="skip" href="#main">Skip to the checker</a>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span>Claim Ledger <small>fin-nli-guardrail</small></div>
+  <span class="model-chip" id="modelchip">DeBERTa NLI + symbolic checks</span>
 </header>
-<main>
-  <section class="card sticky" aria-label="Input">
+
+<div class="intro">
+  <h1>Check an AI answer against the filing</h1>
+  <p class="lede">Each sentence is split into claims. Every claim is matched to evidence in your source and checked twice: by rules for numbers, units, years and direction, and by a fine-tuned language model.</p>
+</div>
+
+<main id="main">
+  <section class="sheet sticky" aria-labelledby="in-title">
+    <h2 id="in-title" class="skip">Input</h2>
     <div class="block">
-      <p class="step">1 · Source document <button class="link" id="example" type="button">Load example</button></p>
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-tab="paste" type="button">Paste text</button>
-        <button role="tab" aria-selected="false" data-tab="upload" type="button">Upload file</button>
-        <button role="tab" aria-selected="false" data-tab="edgar" type="button">SEC EDGAR</button>
+      <p class="step"><span><span class="ref">A</span>Source document</span> <button class="link" id="example" type="button">Load example</button></p>
+      <div class="tabs" role="tablist" aria-label="How to add the source">
+        <button role="tab" id="tab-paste" aria-controls="panel-paste" aria-selected="true" tabindex="0" data-tab="paste" type="button">Paste text</button>
+        <button role="tab" id="tab-upload" aria-controls="panel-upload" aria-selected="false" tabindex="-1" data-tab="upload" type="button">Upload file</button>
+        <button role="tab" id="tab-edgar" aria-controls="panel-edgar" aria-selected="false" tabindex="-1" data-tab="edgar" type="button">SEC EDGAR</button>
       </div>
-      <div data-panel="paste"><textarea id="source" aria-label="Source text" placeholder="Paste filing or report text here."></textarea></div>
-      <div data-panel="upload" hidden>
-        <label class="drop" for="file">Choose a .txt, .pdf or .html file
-          <input id="file" type="file" accept=".txt,.pdf,.html,.htm,text/plain,application/pdf,text/html" style="margin-top:10px">
+      <div data-panel="paste" id="panel-paste" role="tabpanel" aria-labelledby="tab-paste">
+        <textarea id="source" aria-label="Source text" placeholder="Paste filing or report text here."></textarea>
+      </div>
+      <div data-panel="upload" id="panel-upload" role="tabpanel" aria-labelledby="tab-upload" hidden>
+        <label class="drop" for="file">Choose a .txt, .pdf or .html file. Tables in HTML are kept.
+          <input id="file" type="file" accept=".txt,.pdf,.html,.htm,text/plain,application/pdf,text/html" style="margin-top:.75rem">
         </label>
       </div>
-      <div data-panel="edgar" hidden>
+      <div data-panel="edgar" id="panel-edgar" role="tabpanel" aria-labelledby="tab-edgar" hidden>
         <div class="row">
-          <input id="ticker" aria-label="Ticker" placeholder="Ticker, e.g. AAPL">
+          <input id="ticker" type="text" aria-label="Ticker" placeholder="Ticker, e.g. AAPL">
           <select id="form" aria-label="Form"><option>10-K</option><option>10-Q</option></select>
-          <button id="fetch" type="button">Fetch</button>
+          <button id="fetch" class="btn-quiet" type="button">Fetch</button>
         </div>
-        <p class="muted">Pulls the latest filing of that type.</p>
+        <p class="hint">Pulls the latest filing of that type from SEC EDGAR.</p>
       </div>
       <div class="chips" id="sources" aria-live="polite"></div>
     </div>
 
     <div class="block">
-      <p class="step">2 · AI answer to check</p>
+      <p class="step"><span><span class="ref">B</span>AI answer to check</span></p>
       <textarea id="response" aria-label="Answer to check" placeholder="e.g. Revenue rose 12% to $4.2 billion in fiscal 2023, while operating margin fell to 18%."></textarea>
     </div>
 
-    <button class="primary" id="check" type="button">Check claims</button>
+    <button class="btn" id="check" type="button">Check claims</button>
     <div id="auth" hidden>
       <input id="apikey" type="password" autocomplete="off" placeholder="API key" aria-label="API key">
-      <p class="muted">This server requires an API key. It is kept in this tab only.</p>
+      <p class="hint">This server requires an API key. It is kept in this tab only.</p>
     </div>
     <p id="error" role="alert"></p>
   </section>
 
-  <section class="card" aria-label="Results" aria-live="polite">
-    <div id="empty" class="empty">Add a source and an answer, then press <b>Check claims</b>.<br>Each claim is highlighted and explained here.</div>
+  <section class="sheet" aria-labelledby="out-title" aria-live="polite">
+    <h2 id="out-title" class="skip">Results</h2>
+    <div id="empty" class="empty">
+      <div class="lines" aria-hidden="true"></div>
+      Add a source and an answer, then press <b>Check claims</b>.<br>Each claim is highlighted, explained and linked to its evidence here.
+    </div>
     <div id="results" hidden>
-      <div class="stats" id="stats"></div>
+      <div class="summary">
+        <ul class="tally" id="stats" aria-label="Claims by status"></ul>
+        <div class="stamp" id="stamp" role="img"></div>
+      </div>
+      <p class="section-label">The answer, marked up</p>
       <div id="annotated"></div>
+      <p class="section-label">Claim by claim</p>
       <div id="claims"></div>
       <div id="output" hidden>
-        <p class="step">Corrected answer</p>
+        <p class="section-label">Corrected answer (only the fixes you accept)</p>
         <div id="final"></div>
         <div class="out-actions">
-          <button id="save" type="button">Save decisions</button>
-          <button id="copy" type="button">Copy text</button>
+          <button id="save" class="btn-quiet" type="button">Save decisions</button>
+          <button id="copy" class="btn-quiet" type="button">Copy text</button>
         </div>
       </div>
       <p class="meta" id="meta"></p>
     </div>
   </section>
 </main>
+
+<footer>
+  <p>Decision support, not an audit opinion. It highlights claims to look into; a person approves every fix.</p>
+  <p>Model trained on FinQA and TAT-QA (real 10-K and annual-report pages). Live filings come from SEC EDGAR.</p>
+</footer>
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const STATUS = { supported: "Supported", contradicted: "Contradicted", unsupported: "Unsupported", no_evidence: "No evidence", uncertain: "Uncertain" };
+  const STATUS = { supported: "Supported", contradicted: "Contradicted", unsupported: "Not in source", no_evidence: "No evidence", uncertain: "Needs review" };
   const stored = [];   // uploaded / fetched sources: {source_id, title}
   let state = null;    // last repair response
 
@@ -180,11 +297,21 @@
   }
   const showError = (e) => { $("error").textContent = e ? String(e.message || e) : ""; };
 
-  // Source tabs
-  document.querySelectorAll("[role=tab]").forEach(t => t.addEventListener("click", () => {
-    document.querySelectorAll("[role=tab]").forEach(x => x.setAttribute("aria-selected", x === t));
+  // Source tabs (WAI-ARIA tabs: click, Left/Right/Home/End)
+  const tabs = [...document.querySelectorAll("[role=tab]")];
+  function selectTab(t, focus) {
+    tabs.forEach(x => { const on = x === t; x.setAttribute("aria-selected", on); x.tabIndex = on ? 0 : -1; });
     document.querySelectorAll("[data-panel]").forEach(p => p.hidden = p.dataset.panel !== t.dataset.tab);
-  }));
+    if (focus) t.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener("click", () => selectTab(t));
+    t.addEventListener("keydown", (ev) => {
+      const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key];
+      if (k === undefined) return;
+      ev.preventDefault(); selectTab(tabs[(k + tabs.length) % tabs.length], true);
+    });
+  });
   function renderSources() {
     const box = $("sources"); box.replaceChildren();
     stored.forEach((s, i) => {
@@ -216,13 +343,13 @@
   $("example").onclick = () => {
     $("source").value = "Total revenue for fiscal 2023 was $4.2 billion, an increase of 12% compared with $3.75 billion in fiscal 2022. Operating margin declined to 18% from 21% in the prior year. Net income was $512 million in fiscal 2023.";
     $("response").value = "Revenue rose 12% to $4.2 billion in fiscal 2023. Operating margin improved to 21%. Net income was $5.12 billion in fiscal 2023. The company plans to open 40 new stores next year.";
-    document.querySelector('[data-tab="paste"]').click();
+    selectTab($("tab-paste"));
   };
 
   // Results
   function explain(c) {
     if (c.status === "supported") return "The source backs this claim.";
-    if (c.status === "uncertain") return "The model is unsure. Check the evidence yourself.";
+    if (c.status === "uncertain") return "The checks disagree. Look at the evidence yourself.";
     if (c.status === "unsupported" || c.status === "no_evidence") return "The source does not mention this.";
     const r = c.reasons.find(x => /contradicts|magnitude|scale|unit|period|year|negat|direction|differs|mismatch/i.test(x));
     if (!r) return "The source says otherwise.";
@@ -235,7 +362,14 @@
     const n = { supported: 0, contradicted: 0, unsupported: 0, uncertain: 0 };
     claims.forEach(c => n[c.status === "no_evidence" ? "unsupported" : c.status]++);
     const box = $("stats"); box.replaceChildren();
-    for (const k of Object.keys(n)) { const s = el("div", "stat " + k); s.append(el("b", null, n[k]), el("span", null, STATUS[k])); box.append(s); }
+    for (const k of Object.keys(n)) { const s = el("li", k); s.append(el("b", null, n[k]), el("span", null, STATUS[k])); box.append(s); }
+    // The stamp: one overall verdict for the whole answer
+    const total = claims.length, flagged = total - n.supported;
+    const [word, tone] = n.contradicted ? ["FLAGGED", "contradicted"] : flagged ? ["REVIEW", "unsupported"] : ["CLEARED", "supported"];
+    const st = $("stamp");
+    st.className = "stamp " + tone; st.replaceChildren(el("b", null, word), el("small", null, `${flagged} of ${total} claims need attention`));
+    st.setAttribute("aria-label", `Overall: ${word.toLowerCase()}. ${flagged} of ${total} claims need attention.`);
+    void st.offsetWidth; st.classList.add("press");
   }
   function renderAnnotated(claims, response) {
     const ann = $("annotated"); ann.replaceChildren();
@@ -253,37 +387,39 @@
   }
   function renderClaims(claims, repairs) {
     const list = $("claims"); list.replaceChildren();
-    for (const c of claims) {
+    claims.forEach((c, i) => {
       const d = el("article", "claim " + c.status); d.id = "claim-" + c.index;
+      const body = el("div", "claim-body");
       const head = el("div", "claim-head");
-      head.append(el("span", "tag", STATUS[c.status]), el("span", "claim-text", c.claim));
-      d.append(head, el("p", "why", explain(c)));
+      head.append(el("span", "pill", STATUS[c.status]), el("span", "claim-text", c.claim));
+      body.append(head, el("p", "why", explain(c)));
       const top = c.evidence[0];
       if (top && c.status !== "unsupported" && c.status !== "no_evidence") {
         const q = el("div", "quote", top.text);
         const where = top.kind === "table_row" ? `table ${top.table + 1}, row ${top.row + 1}` : (top.page ? `page ${top.page}` : "");
-        q.append(el("small", null, [sourceName(top.source_id), where].filter(Boolean).join(" · ")));
-        d.append(q);
+        q.append(el("small", null, "↳ " + [sourceName(top.source_id), where].filter(Boolean).join(" · ")));
+        body.append(q);
       }
       const r = repairs.get(c.index);
       if (r && r.status === "repaired") {
         const fix = el("div", "fix"); const diff = el("span", "diff");
         diff.append(document.createTextNode("Suggested fix: "));
-        r.edits.forEach((e, i) => { if (i) diff.append(document.createTextNode(", ")); diff.append(el("del", null, e.before), document.createTextNode(" → "), el("ins", null, e.after)); });
+        r.edits.forEach((e, j) => { if (j) diff.append(document.createTextNode(", ")); diff.append(el("del", null, e.before), document.createTextNode(" → "), el("ins", null, e.after)); });
         const lab = el("label"); const cb = el("input"); cb.type = "checkbox"; cb.dataset.idx = c.index;
         cb.onchange = renderFinal; lab.append(cb, document.createTextNode("Accept"));
-        fix.append(diff, lab); d.append(fix);
+        fix.append(diff, lab); body.append(fix);
       } else if (r && r.status === "needs_review" && c.status === "contradicted") {
-        d.append(el("p", "muted", "No safe automatic fix. Edit this claim by hand."));
+        body.append(el("p", "note", "No safe automatic fix. Edit this claim by hand."));
       }
-      const det = el("details"); det.append(el("summary", null, "Details"));
+      const det = el("details"); det.append(el("summary", null, "How this was decided"));
       const ul = el("ul");
       ul.append(el("li", null, `Model verdict ${c.verdict}${c.confidence == null ? "" : ` (${Math.round(c.confidence * 100)}% confident)`} · rule ${c.rule} · symbolic check ${c.symbolic_verdict}`));
       c.reasons.forEach(x => ul.append(el("li", null, x)));
       c.evidence.forEach(e => ul.append(el("li", null, `Evidence (similarity ${e.score.toFixed(2)}): ${e.text}`)));
-      det.append(ul); d.append(det);
+      det.append(ul); body.append(det);
+      d.append(el("span", "claim-no", "No." + String(i + 1).padStart(2, "0")), body);
       list.append(d);
-    }
+    });
   }
   function approved() { return [...document.querySelectorAll("#claims input[type=checkbox]")].filter(c => c.checked).map(c => +c.dataset.idx); }
   function renderFinal() {
@@ -298,7 +434,7 @@
     document.querySelectorAll(".active").forEach(m => m.classList.remove("active"));
     document.querySelector(`mark[data-idx="${i}"]`)?.classList.add("active");
     const card = $("claim-" + i); card?.classList.add("active");
-    card?.scrollIntoView({ behavior: "smooth", block: "center" });
+    card?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
   }
 
   $("check").onclick = async () => {

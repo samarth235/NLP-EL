@@ -54,6 +54,7 @@ class Settings:
     max_sources: int = field(default_factory=lambda: _int("GUARDRAIL_MAX_SOURCES", 20))
     max_stored_sources: int = field(default_factory=lambda: _int("GUARDRAIL_MAX_STORED_SOURCES", 200))
     source_ttl_s: int = field(default_factory=lambda: _int("GUARDRAIL_SOURCE_TTL_S", 24 * 3600))
+    neutral_flag_below: float = field(default_factory=lambda: _float("GUARDRAIL_NEUTRAL_FLAG_BELOW", 1.0))
     repair_generator: str = field(default_factory=lambda: os.environ.get("GUARDRAIL_REPAIR_GENERATOR", "none"))
     enable_edgar: bool = field(default_factory=lambda: _bool("GUARDRAIL_ENABLE_EDGAR", True))
     enable_ui: bool = field(default_factory=lambda: _bool("GUARDRAIL_ENABLE_UI", True))

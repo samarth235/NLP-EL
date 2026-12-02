@@ -7,14 +7,14 @@ additionally , adjusted ebitda is a measure in the credit agreement governing ou
 for further details regarding the term loan , see long-term debt and financing arrangements within management 2019s discussion and analysis of financial condition and results of operations and note 10 ( long-term debt ) to the accompanying consolidated financial statements .
 for the definitions of non-gaap income before income taxes , non-gaap net income and adjusted ebitda and reconciliations to net income , see 201cresults of operations 201d .
 the results of certain key business metrics are as follows: .
-net sales: years ended december 31 , 2017 = $ 15191.5; years ended december 31 , 2016 = $ 13981.9; years ended december 31 , 2015 = $ 12988.7.
-gross profit: years ended december 31 , 2017 = 2449.9; years ended december 31 , 2016 = 2327.2; years ended december 31 , 2015 = 2115.8.
-income from operations: years ended december 31 , 2017 = 866.1; years ended december 31 , 2016 = 819.2; years ended december 31 , 2015 = 742.0.
-net income: years ended december 31 , 2017 = 523.0; years ended december 31 , 2016 = 424.4; years ended december 31 , 2015 = 403.1.
-non-gaap net income: years ended december 31 , 2017 = 605.8; years ended december 31 , 2016 = 569.0; years ended december 31 , 2015 = 503.5.
-adjusted ebitda: years ended december 31 , 2017 = 1185.6; years ended december 31 , 2016 = 1117.3; years ended december 31 , 2015 = 1018.5.
-average daily sales: years ended december 31 , 2017 = 59.8; years ended december 31 , 2016 = 55.0; years ended december 31 , 2015 = 51.1.
-net debt ( 1 ): years ended december 31 , 2017 = 3091.3; years ended december 31 , 2016 = 2970.7; years ended december 31 , 2015 = 3222.1.
-cash conversion cycle ( in days ) ( 2 ): years ended december 31 , 2017 = 19; years ended december 31 , 2016 = 19; years ended december 31 , 2015 = 21.
+net sales (( dollars in millions )): years ended december 31 , 2017 = $ 15191.5; years ended december 31 , 2016 = $ 13981.9; years ended december 31 , 2015 = $ 12988.7.
+gross profit (( dollars in millions )): years ended december 31 , 2017 = 2449.9; years ended december 31 , 2016 = 2327.2; years ended december 31 , 2015 = 2115.8.
+income from operations (( dollars in millions )): years ended december 31 , 2017 = 866.1; years ended december 31 , 2016 = 819.2; years ended december 31 , 2015 = 742.0.
+net income (( dollars in millions )): years ended december 31 , 2017 = 523.0; years ended december 31 , 2016 = 424.4; years ended december 31 , 2015 = 403.1.
+non-gaap net income (( dollars in millions )): years ended december 31 , 2017 = 605.8; years ended december 31 , 2016 = 569.0; years ended december 31 , 2015 = 503.5.
+adjusted ebitda (( dollars in millions )): years ended december 31 , 2017 = 1185.6; years ended december 31 , 2016 = 1117.3; years ended december 31 , 2015 = 1018.5.
+average daily sales (( dollars in millions )): years ended december 31 , 2017 = 59.8; years ended december 31 , 2016 = 55.0; years ended december 31 , 2015 = 51.1.
+net debt ( 1 ) (( dollars in millions )): years ended december 31 , 2017 = 3091.3; years ended december 31 , 2016 = 2970.7; years ended december 31 , 2015 = 3222.1.
+cash conversion cycle ( in days ) ( 2 ) (( dollars in millions )): years ended december 31 , 2017 = 19; years ended december 31 , 2016 = 19; years ended december 31 , 2015 = 21.
 net debt ( 1 ) 3091.3 2970.7 3222.1 cash conversion cycle ( in days ) ( 2 ) 19 19 21 ( 1 ) defined as total debt minus cash and cash equivalents .
 ( 2 ) cash conversion cycle is defined as days of sales outstanding in accounts receivable and certain receivables due from vendors plus days of supply in merchandise inventory minus days of purchases outstanding in accounts payable and accounts payable-inventory financing , based on a rolling three-month average. .

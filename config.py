@@ -79,6 +79,11 @@ FUSION_TAU = 0.9
 #   "contradicted"          -> flag the claim as contradicted
 #   "uncertain_if_entailed" -> if NLI says Entailed, route to human review instead
 WEAK_OVERRIDE_POLICY = "uncertain_if_entailed"
+# A Neutral ("unsupported") claim is flagged only when P(Entailed) is below this value.
+# 1.0 flags every Neutral claim (the financial default). For open-domain text, where the
+# model over-flags paraphrases, a lower value was tuned on a RAGTruth dev slice:
+# python -m eval.tune_ragtruth (eval/results/ragtruth_neutral_threshold.json).
+NEUTRAL_FLAG_BELOW = 1.0
 
 
 def set_seed(seed: int = SEED) -> None:

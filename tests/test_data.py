@@ -1,6 +1,6 @@
 import random
 
-from src.data.claims import finqa_answer, format_answer, linearize_table, question_to_claim
+from src.data.claims import finqa_answer, format_answer, linearize_table, question_to_claim, table_rows_with_labels
 from src.data.perturb import (
     entity_substitution,
     magnitude_shift,
@@ -59,3 +59,28 @@ def test_entity_substitution_adds_row_to_evidence():
     out = entity_substitution("The revenue in 2022 was 120.5.", {"evidence": "Revenue: 2022 = 120.5.", "table_rows": rows}, RNG)
     assert out[0] == "The operating income in 2022 was 120.5."
     assert "Operating income" in out[1]
+
+
+def test_linearize_table_merges_stacked_headers():
+    # TAT-QA style: a spanning caption over a row of years and a unit row
+    t = [["", "", "Years Ended September 30,", ""], ["", "2019", "2018", "2017"], ["", "", "(in millions)", ""],
+         ["Fixed Price", "$ 1,452.4", "$ 1,146.2", "$ 1,036.9"]]
+    assert linearize_table(t) == [
+        "Fixed Price: Years Ended September 30, 2019 (in millions) = $ 1,452.4; "
+        "Years Ended September 30, 2018 (in millions) = $ 1,146.2; "
+        "Years Ended September 30, 2017 (in millions) = $ 1,036.9."
+    ]
+
+
+def test_linearize_table_group_headers_and_dates():
+    t = [["", "Domestic", "", "International", ""], ["", "September 30,", "", "September 30,", ""],
+         ["", "2019", "2018", "2019", "2018"], ["Discount rate", "4.00%", "3.75%", "1.90%", "2.80%"]]
+    (row,) = linearize_table(t)
+    assert row.startswith("Discount rate: Domestic September 30, 2019 = 4.00%; Domestic September 30, 2018 = 3.75%;")
+    assert "International September 30, 2018 = 2.80%" in row
+
+
+def test_linearize_table_keeps_single_header_and_labels_aligned():
+    t = [["", "2022", "2021"], ["Revenue", "120.5", "100.0"], ["Section:", "", ""], ["Cost", "50", "40"]]
+    assert table_rows_with_labels(t) == [("Revenue", "Revenue: 2022 = 120.5; 2021 = 100.0."),
+                                         ("Cost", "Cost: 2022 = 50; 2021 = 40.")]

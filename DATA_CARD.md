@@ -42,8 +42,10 @@ building with any `PYTHONHASHSEED` gives identical bytes.
   occurring LLM statements in training.
 * FinQA / TAT-QA gold labels contain errors (for example percentage changes computed in
   the wrong direction).
-* TAT-QA multi-row headers lose year columns when tables are linearised, so some period
-  perturbations cannot be detected from the evidence.
+* In the current pairs, TAT-QA multi-row headers lost their year columns when tables were
+  linearised, so some period perturbations cannot be detected from the evidence. The
+  linearizer now merges stacked headers; rebuild with `python -m src.data.build_dataset`
+  to get pairs with the years kept (this changes the data, so retrain afterwards).
 * Exact duplicate check: no claim/evidence pair appears in two splits. Near-duplicates
   (the same template over sibling filings of one company) can occur across splits.
 * Labels have not been double-annotated. `data/processed/inspect_train_100.md` is a

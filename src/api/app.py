@@ -61,7 +61,7 @@ STATIC = Path(__file__).parent / "static"
 def _default_factory(settings: Settings):
     from src.pipeline.pipeline import Guardrail
 
-    return Guardrail(threads=settings.nli_threads)
+    return Guardrail(threads=settings.nli_threads, neutral_flag_below=settings.neutral_flag_below)
 
 
 def create_app(settings: Settings | None = None, guardrail_factory: Callable | None = None,
