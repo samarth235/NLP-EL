@@ -27,7 +27,7 @@ import config
 from src.common.io import timer
 from src.decompose.decomposer import Decomposer
 from src.nli.model import NLIModel
-from src.pipeline.fusion import fuse
+from src.pipeline.fusion import fuse, symbolic_verified
 from src.retrieve.retriever import Retriever, Unit, document_units_with_citations
 from src.symbolic.engine import SymbolicEngine
 
@@ -121,7 +121,8 @@ class Guardrail:
                  retrieval: str = config.RETRIEVAL_MODE, min_evidence_score: float = config.MIN_EVIDENCE_SCORE,
                  abstain_below: float = config.ABSTAIN_BELOW,
                  weak_override: str = config.WEAK_OVERRIDE_POLICY,
-                 neutral_flag_below: float = config.NEUTRAL_FLAG_BELOW):
+                 neutral_flag_below: float = config.NEUTRAL_FLAG_BELOW,
+                 review_verified_contradiction: bool = config.REVIEW_NLI_CONTRADICTION_IF_VERIFIED):
         if use_nli and nli_path is None:
             nli_path, nli_backend = default_nli()
         self.decomposer = Decomposer(coref=coref)
@@ -135,6 +136,7 @@ class Guardrail:
         self.abstain_below = abstain_below
         self.weak_override = weak_override
         self.neutral_flag_below = neutral_flag_below
+        self.review_verified_contradiction = review_verified_contradiction
         self.nli_path, self.nli_backend = nli_path, (nli_backend or "torch") if use_nli else None
         self._repairer = None
 
@@ -144,7 +146,8 @@ class Guardrail:
                 "fusion_tau": config.FUSION_TAU, "retrieval": self.retriever.mode, "top_k": self.retriever.top_k,
                 "embed_model": config.EMBED_MODEL, "min_evidence_score": self.min_evidence_score,
                 "abstain_below": self.abstain_below, "weak_override": self.weak_override,
-                "neutral_flag_below": self.neutral_flag_below, "coref": self.decomposer.coref}
+                "neutral_flag_below": self.neutral_flag_below,
+                "review_verified_contradiction": self.review_verified_contradiction, "coref": self.decomposer.coref}
 
     # -- claim-level verification (also used for dataset evaluation) -------------
     def verify_pairs(self, claims: list[str], evidences: list[str], lat: dict | None = None,
@@ -174,6 +177,12 @@ class Guardrail:
                 # the engine could not reproduce a number but the model reads the claim as
                 # true: usually arithmetic the engine cannot follow, so ask a human
                 status, rule = "uncertain", "symbolic_weak_review"
+            if (rule == "nli" and final == "Contradicted" and self.review_verified_contradiction
+                    and symbolic_verified(s)):
+                # the reverse case: every number checks out (found or calculated, right
+                # years) but the model says false. The model cannot do arithmetic, so this
+                # is usually a false alarm on a calculated figure: ask a human, do not repair
+                status, rule = "uncertain", "nli_vs_symbolic_review"
             out.append({
                 "symbolic_verdict": s.verdict if s else "disabled",
                 "symbolic_reasons": s.reasons if s else [],

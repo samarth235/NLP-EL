@@ -17,7 +17,7 @@ gated   (default)    * an *anchored* finding (tied to a specific evidence number
 from __future__ import annotations
 
 import config
-from src.symbolic.engine import INCONSISTENT, SymbolicResult
+from src.symbolic.engine import CONSISTENT, INCONSISTENT, SymbolicResult
 
 
 def fuse(sym: SymbolicResult | None, nli_label: str, mode: str = "gated",
@@ -37,6 +37,18 @@ def fuse(sym: SymbolicResult | None, nli_label: str, mode: str = "gated",
     if p_entailed is not None and p_entailed >= tau:
         return nli_label, "nli_confident"
     return "Contradicted", "symbolic_weak_override"
+
+
+def symbolic_verified(sym: SymbolicResult | None) -> bool:
+    """True when the engine positively verified the claim: every number check is consistent
+    (found in, or derived from, the evidence) and the periods agree. Used to send an NLI
+    "Contradicted" on such a claim to human review instead of flagging it outright."""
+    if sym is None or sym.verdict != CONSISTENT:
+        return False
+    numbers = [c for c in sym.checks if c.check == "number"]
+    periods = [c for c in sym.checks if c.check == "period"]
+    return (bool(numbers) and all(c.verdict == CONSISTENT for c in numbers)
+            and bool(periods) and all(c.verdict == CONSISTENT for c in periods))
 
 
 def symbolic_only_label(sym: SymbolicResult) -> str:

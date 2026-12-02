@@ -91,6 +91,7 @@ send it for review.
 | Symbolic engine alone | `python -m eval.eval_symbolic --split val` |
 | Whole filing pages (as the service is used) | `python -m eval.eval_fullpage --split test --pages 268` |
 | RAGTruth Neutral-flag threshold (dev = RAGTruth train slice) | `python -m eval.tune_ragtruth` |
+| Review rule for NLI-vs-symbolic disagreement | `python -m eval.eval_review_rule` |
 | RAGTruth / HaluEval | `python -m eval.eval_ragtruth --limit 150`, `python -m eval.eval_halueval --limit 500` |
 | FinBench-QA-Hallucination (local copy) | `python -m eval.eval_finbench --file <path>` |
 | Latency | `python -m eval.benchmark_latency --threads 4` |
@@ -134,6 +135,17 @@ follows:
 * Any other inconsistency, such as a number that is not found, overrides only if NLI does
   not say Neutral and NLI's calibrated P(Entailed) is below τ = 0.9. τ was tuned on the
   validation split.
+
+The symbolic engine only ever overrides toward Contradicted. When the engine checks every
+number in a claim (found, or calculated for the right years) but NLI says Contradicted,
+NLI's verdict stands. That is how a correct calculated claim can be flagged: the model
+cannot do arithmetic. An option sends such claims to review instead
+(`REVIEW_NLI_CONTRADICTION_IF_VERIFIED` in `config.py`). It is **off**, because on the
+test set (`python -m eval.eval_review_rule`) it fired on 366 pairs and only 44 were true
+claims. The other 318 were real errors whose numbers are right but whose line item, period
+or negation is wrong, which is exactly what NLI is there to catch. Limiting it to
+lower-confidence NLI verdicts did not help: below every threshold tried, it still
+downgraded more real errors than false alarms it removed.
 
 ### Claim status
 

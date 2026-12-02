@@ -1,4 +1,4 @@
-from src.pipeline.fusion import fuse, symbolic_only_label
+from src.pipeline.fusion import fuse, symbolic_only_label, symbolic_verified
 from src.symbolic.engine import SymbolicEngine
 
 E = SymbolicEngine()
@@ -44,3 +44,15 @@ def test_neutral_flag_threshold():
     assert len(Report(claims=claims).flagged) == 4  # default 1.0: every Neutral flagged
     tuned = Report(claims=claims, neutral_flag_below=0.1).flagged
     assert [c.final_verdict for c in tuned] == ["Neutral", "Contradicted", "Entailed"]
+
+
+def test_symbolic_verified_needs_numbers_and_periods():
+    eng = SymbolicEngine()
+    ev = "cash flows from operating activities ($ in millions): 2010 = $ 515.2; 2009 = $ 559.7."
+    # calculated figure for the right years: verified
+    assert symbolic_verified(eng.verify("Cash flows from operations decreased 8.0% from 2009 to 2010.", ev))
+    # wrong number: not verified
+    assert not symbolic_verified(eng.verify("Cash flows from operations decreased 20% from 2009 to 2010.", ev))
+    # no period in the claim: not verified
+    assert not symbolic_verified(eng.verify("Cash flows from operations were $515.2 million.", ev))
+    assert not symbolic_verified(None)

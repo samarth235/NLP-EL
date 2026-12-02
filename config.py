@@ -79,6 +79,14 @@ FUSION_TAU = 0.9
 #   "contradicted"          -> flag the claim as contradicted
 #   "uncertain_if_entailed" -> if NLI says Entailed, route to human review instead
 WEAK_OVERRIDE_POLICY = "uncertain_if_entailed"
+# The reverse disagreement: NLI says Contradicted, but the symbolic engine verified every
+# number in the claim (found or derived from the evidence) for the right periods. The NLI
+# model cannot do arithmetic, so this is usually a false alarm on a calculated figure.
+# True -> status "uncertain" (human review, no automatic repair); False -> keep Contradicted.
+# Off by default: on the test set it fired on 366 pairs, 318 of them real errors (wrong line
+# item, period or negation with correct numbers) and only 44 true claims
+# (python -m eval.eval_review_rule; eval/results/review_rule_test.json).
+REVIEW_NLI_CONTRADICTION_IF_VERIFIED = False
 # A Neutral ("unsupported") claim is flagged only when P(Entailed) is below this value.
 # 1.0 flags every Neutral claim (the financial default). For open-domain text, where the
 # model over-flags paraphrases, a lower value was tuned on a RAGTruth dev slice:

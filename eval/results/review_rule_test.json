@@ -1,0 +1,98 @@
+{
+  "split": "test",
+  "n": 5370,
+  "fired": 366,
+  "fired_by_gold_label": {
+    "Contradicted": 318,
+    "Entailed": 44,
+    "Neutral": 4
+  },
+  "fired_by_perturbation": {
+    "negation": 104,
+    "period": 87,
+    "entity": 121,
+    "none": 44,
+    "unit_scale": 4,
+    "neutral": 4,
+    "magnitude": 2
+  },
+  "gold_entailed_marked_contradicted": {
+    "before": 124,
+    "after": 80,
+    "of": 1796
+  },
+  "gold_contradicted_marked_contradicted": {
+    "before": 1229,
+    "after": 911,
+    "of": 1778
+  },
+  "gold_contradicted_still_flagged_after": 1542,
+  "examples": [
+    {
+      "claim": "The change in the inventories between 2018 and 2019 was not 10,350 thousand.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'10,350 thousand' derivable: 16,809 - 6,459 = 1.035e+04",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The total trade receivables in 2017 was £0.9m.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'£0.9m' matches evidence '£0.9m'",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The net change in netmark-to-marketvaluation of certain commodity position from 2018 to 2019 as presented in the table is not -68.2.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'-68.2' = $ -36.0 - $ 32.1 (2018->2019)",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The percentage revenue from sales into china based on the ship-to locations specified by the customers in 2017, 2018, and 2019, respectively is not 51%, 57% and 53%.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'51%' matches evidence '51%'",
+        "'57%' matches evidence '57%'",
+        "'53%' matches evidence '53%'",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The percentage change in the balance of gross liability for unrecognized tax benefits from 2016 to 2015 is 1.74%.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'1.74%' derivable: change $ 74.6 -> $ 75.9 in % = 1.743",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The percentage of total net sales where comprised of food and ingredients in 2006 is not 28%.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'28%' derivable: 3189 / $ 11482 in % = 27.77",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The ratio of the total brokerage payable to the total brokerage receivables in 2016 was not 1.98.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'1.98' derivable: $ 57152 / $ 28887 = 1.978",
+        "periods agree"
+      ]
+    },
+    {
+      "claim": "The percentage change in the balance at march 31, 2017 balance between 2018 and 2019 was 1.27%.",
+      "gold": "Contradicted",
+      "reasons": [
+        "'1.27%' derivable: change 47.2 -> $47.8 in % = 1.271",
+        "periods agree"
+      ]
+    }
+  ]
+}
